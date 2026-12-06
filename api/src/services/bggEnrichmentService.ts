@@ -8,6 +8,8 @@ import { prisma } from '../lib/prisma';
 import { bggCache } from './bggCache';
 import pageFetchService, { ScraperApiError } from './pageFetchService';
 import { adminSseManager } from './adminSse.service';
+import type { BggXmlItem } from './bggXmlApiClient';
+import { mapXmlItemToEnrichment } from './bggXmlMapper';
 
 export interface EnrichmentData {
   alternateNames: Array<{ name: string; language?: string }>;
@@ -419,6 +421,22 @@ class BggEnrichmentService {
 
 
   /**
+   * Re-derive EnrichmentData from whatever raw blob a row has stored,
+   * without network: the XML API item when present (current source),
+   * else the legacy `geekitemPreload.item` for rows enriched by the old
+   * page scraper.
+   */
+  reextractFromStoredRow(row: { rawXmlItem: unknown; rawPreload: unknown }): EnrichmentData {
+    if (row.rawXmlItem && typeof row.rawXmlItem === 'object') {
+      return mapXmlItemToEnrichment(row.rawXmlItem as BggXmlItem);
+    }
+    if (row.rawPreload && typeof row.rawPreload === 'object') {
+      return this.reextractFromRawPreload(row.rawPreload);
+    }
+    throw new Error('Row has no stored rawXmlItem or rawPreload to re-extract from');
+  }
+
+  /**
    * Enrich a single game
    * Requirements 6.1, 6.3, 5.5
    */
@@ -644,17 +662,18 @@ class BggEnrichmentService {
   }
 
   /**
-   * Re-extract enrichmentData from the stored `raw_preload` blobs.
-   * Zero network — runs the existing extractor against rows we
-   * already have. Used after the extractor learns a new field that
-   * lives in the raw blob.
+   * Re-extract enrichmentData from the stored raw blobs (`raw_xml_item`
+   * preferred, legacy `raw_preload` otherwise). Zero network. Used after
+   * the mapper/extractor learns a new field that lives in the raw blob.
    */
   private async processBulkReextract(
     options: { onlyReferenced?: boolean } = {},
   ): Promise<void> {
     // Prisma requires `JsonNullValueFilter` for null-comparison on JSON
     // fields. `not: 'JsonNull'` matches any non-null JSONB value.
-    const where: any = { rawPreload: { not: 'JsonNull' } };
+    const where: any = {
+      OR: [{ rawXmlItem: { not: 'JsonNull' } }, { rawPreload: { not: 'JsonNull' } }],
+    };
     if (options.onlyReferenced) {
       const refs = await this.getReferencedBggIds();
       where.id = { in: refs };
@@ -670,7 +689,7 @@ class BggEnrichmentService {
 
     // Iterate in batches; we sort by id for deterministic ordering and
     // page through with `skip`. Updates only mutate enrichmentData /
-    // enrichedAt — the WHERE clause `rawPreload IS NOT NULL` still
+    // enrichedAt — the WHERE clause (either raw blob present) still
     // matches every row across pages.
     const BATCH = 500;
     let cursor = 0;
@@ -683,7 +702,7 @@ class BggEnrichmentService {
 
       const batch = await prisma.bggGame.findMany({
         where,
-        select: { id: true, rawPreload: true },
+        select: { id: true, rawXmlItem: true, rawPreload: true },
         orderBy: { id: 'asc' },
         skip: cursor,
         take: BATCH,
@@ -692,7 +711,7 @@ class BggEnrichmentService {
 
       for (const row of batch) {
         try {
-          const newEnrichment = this.reextractFromRawPreload(row.rawPreload);
+          const newEnrichment = this.reextractFromStoredRow(row);
           await prisma.bggGame.update({
             where: { id: row.id },
             data: {

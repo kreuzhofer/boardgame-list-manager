@@ -6,11 +6,11 @@ import * as dotenv from 'dotenv';
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
   // Load env from root directory using dotenv directly
-  const rootEnvPath = path.resolve(__dirname, '..', '.env');
+  const rootEnvPath = path.resolve(import.meta.dirname, '..', '.env');
   const rootEnv = dotenv.config({ path: rootEnvPath }).parsed || {};
   
   // Also load Vite env for any VITE_ prefixed vars
-  const viteEnv = loadEnv(mode, path.resolve(__dirname, '..'), 'VITE_');
+  const viteEnv = loadEnv(mode, path.resolve(import.meta.dirname, '..'), 'VITE_');
   
   // Also check process.env for Docker build args
   const eventName = process.env.VITE_EVENT_NAME || rootEnv.EVENT_NAME || viteEnv.VITE_EVENT_NAME || 'Brettspiel-Event';
@@ -25,7 +25,7 @@ export default defineConfig(({ mode }) => {
     },
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, './src'),
+        '@': path.resolve(import.meta.dirname, './src'),
       },
     },
     server: {

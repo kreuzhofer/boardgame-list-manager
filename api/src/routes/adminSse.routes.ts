@@ -1,6 +1,6 @@
 import { Router, Request, Response } from 'express';
 import { PrismaClient } from '@prisma/client';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'crypto';
 import { SessionService } from '../services/session.service';
 import { AccountService } from '../services/account.service';
 import { adminSseManager } from '../services';
@@ -49,7 +49,7 @@ router.get('/', async (req: Request, res: Response) => {
   res.setHeader('X-Accel-Buffering', 'no');
   res.flushHeaders();
 
-  const clientId = uuidv4();
+  const clientId = randomUUID();
   adminSseManager.addClient(clientId, res);
 
   console.log(`Admin SSE client connected: ${clientId} (total: ${adminSseManager.getClientCount()})`);

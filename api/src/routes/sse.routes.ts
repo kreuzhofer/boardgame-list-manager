@@ -1,5 +1,5 @@
 import { Router, Request, Response } from 'express';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'crypto';
 import { sseManager } from '../services';
 
 const router = Router();
@@ -30,7 +30,7 @@ router.get('/', (req: Request, res: Response) => {
   res.flushHeaders();
 
   // Generate unique client ID
-  const clientId = uuidv4();
+  const clientId = randomUUID();
   
   // Add client to SSE manager
   sseManager.addClient(clientId, res);

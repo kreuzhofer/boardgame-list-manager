@@ -380,15 +380,6 @@ router.post('/enrich/:bggId', async (req: Request, res: Response) => {
       });
     }
     
-    if (errorMessage.includes('Failed to fetch')) {
-      return res.status(503).json({
-        error: {
-          code: 'SCRAPER_ERROR',
-          message: 'BGG-Seite konnte nicht abgerufen werden. Bitte später erneut versuchen.',
-        },
-      });
-    }
-    
     console.error('Error enriching game:', error);
     return res.status(500).json({
       error: {

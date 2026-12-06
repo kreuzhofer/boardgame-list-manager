@@ -205,15 +205,15 @@ describe('BGG Enrichment Routes', () => {
       expect(response.body.error.code).toBe('GAME_NOT_FOUND');
     });
 
-    it('should return 503 on ScraperAPI failure', async () => {
+    it('should return 500 INTERNAL_ERROR for an unclassified error', async () => {
       (bggEnrichmentService.enrichGame as jest.Mock).mockRejectedValue(
         new Error('Failed to fetch BGG page: 503 Service Unavailable')
       );
 
       const response = await request(app).post('/api/bgg/enrich/123');
 
-      expect(response.status).toBe(503);
-      expect(response.body.error.code).toBe('SCRAPER_ERROR');
+      expect(response.status).toBe(500);
+      expect(response.body.error.code).toBe('INTERNAL_ERROR');
     });
 
     it('should return 400 for invalid bggId', async () => {

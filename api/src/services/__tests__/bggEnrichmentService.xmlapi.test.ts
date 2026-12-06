@@ -19,7 +19,6 @@ import {
 import { prisma } from '../../lib/prisma';
 import { bggCache } from '../bggCache';
 import { adminSseManager } from '../adminSse.service';
-import pageFetchService from '../pageFetchService';
 
 jest.mock('../../lib/prisma', () => ({
   prisma: {
@@ -33,11 +32,6 @@ jest.mock('../../lib/prisma', () => ({
     game: { findMany: jest.fn() },
     $executeRaw: jest.fn(),
   },
-}));
-
-jest.mock('../pageFetchService', () => ({
-  __esModule: true,
-  default: { fetchBggPage: jest.fn() },
 }));
 
 const mockPrisma = prisma as unknown as {
@@ -125,7 +119,6 @@ describe('BggEnrichmentService (XML API)', () => {
       expect(call.data.rawXmlItem).toEqual(fakeItem(7));
       expect(call.data).not.toHaveProperty('rawPreload');
       expect(altNamesSpy).toHaveBeenCalledWith(7, ['Spiel 7']);
-      expect(pageFetchService.fetchBggPage).not.toHaveBeenCalled();
     });
 
     it('re-fetches an enriched game when force=true', async () => {
@@ -234,7 +227,6 @@ describe('BggEnrichmentService (XML API)', () => {
       const data = mockPrisma.bggGame.update.mock.calls[0][0].data;
       expect(data.rawXmlItem).toEqual(fakeItem(1));
       expect(data).not.toHaveProperty('rawPreload');
-      expect(pageFetchService.fetchBggPage).not.toHaveBeenCalled();
     });
 
     it('broadcasts admin SSE progress after every batch and a completion event', async () => {

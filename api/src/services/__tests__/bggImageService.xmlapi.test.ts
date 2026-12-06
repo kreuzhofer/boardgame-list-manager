@@ -18,15 +18,9 @@ import {
   FetchThingsResult,
 } from '../bggXmlApiClient';
 import { prisma } from '../../lib/prisma';
-import pageFetchService from '../pageFetchService';
 
 jest.mock('../../lib/prisma', () => ({
   prisma: { bggGame: { findUnique: jest.fn() } },
-}));
-
-jest.mock('../pageFetchService', () => ({
-  __esModule: true,
-  default: { fetchBggPage: jest.fn() },
 }));
 
 const findUnique = (prisma as any).bggGame.findUnique as jest.Mock;
@@ -100,7 +94,6 @@ describe('BggImageService (XML API)', () => {
     expect(findUnique).toHaveBeenCalledWith({ where: { id: 42 }, select: { rawXmlItem: true } });
     expect(cdnFetch).toHaveBeenCalledTimes(1);
     expect(cdnFetch.mock.calls[0][0]).toBe(IMAGE_URL(42));
-    expect(pageFetchService.fetchBggPage).not.toHaveBeenCalled();
   });
 
   it('looks up the item via the XML API when nothing is stored', async () => {
@@ -110,7 +103,6 @@ describe('BggImageService (XML API)', () => {
 
     expect(p).toBe(path.join(tempDir, '42-square200.jpg'));
     expect(fetchThings).toHaveBeenCalledWith([42]);
-    expect(pageFetchService.fetchBggPage).not.toHaveBeenCalled();
   });
 
   it('writes both sizes as JPEG with the expected square dimensions from one download', async () => {

@@ -72,7 +72,7 @@ describe('BggImageService Property Tests', () => {
    * Feature: bgg-game-thumbnails, Property 1: Cache hit returns immediately
    * 
    * For any BGG ID where both image files exist in the cache, the service 
-   * should return the requested image without making any ScraperAPI calls.
+   * should return the requested image without any remote BGG lookup.
    * 
    * **Validates: Requirements 1.1, 1.2**
    */

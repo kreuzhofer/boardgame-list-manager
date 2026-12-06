@@ -46,10 +46,8 @@ export const config = {
     corsOrigin: process.env.CORS_ORIGIN || `http://localhost:${process.env.FRONTEND_PORT || '8086'}`,
   },
   bggImages: {
-    scraperApiKey: process.env.SCRAPER_API_KEY || '',
     scrapeEnabled: process.env.BGG_SCRAPE_ENABLED !== 'false',
     cacheDir: process.env.BGG_IMAGE_CACHE_DIR || '/app/cache/bgg-images',
-    crawlerUrl: process.env.CRAWLER_URL || '',
   },
   bggApi: {
     // Bearer token of a registered BGG XML API2 application. Empty →

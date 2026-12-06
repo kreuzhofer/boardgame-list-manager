@@ -227,4 +227,30 @@ describe('BggImageService (XML API)', () => {
       expect(fetchThings).toHaveBeenCalledTimes(1);
     });
   });
+
+  describe('clearNoImageMarkers', () => {
+    it('deletes all no-image markers, returns their count and keeps every other file', () => {
+      const kept = ['42-micro.jpg', '42-square200.jpg', 'notes-noimage', '7-noimage.bak'];
+      for (const name of ['7-noimage', '1234-noimage', ...kept]) {
+        fs.writeFileSync(path.join(tempDir, name), '');
+      }
+
+      expect(makeService().clearNoImageMarkers()).toBe(2);
+      expect(fs.readdirSync(tempDir).sort()).toEqual([...kept].sort());
+    });
+
+    it('returns 0 when there are no markers', () => {
+      expect(makeService().clearNoImageMarkers()).toBe(0);
+    });
+
+    it('lets the next request fetch the image again', async () => {
+      fs.writeFileSync(path.join(tempDir, '42-noimage'), '');
+      const service = makeService();
+      expect(await service.getImage(42, 'micro')).toBeNull();
+
+      service.clearNoImageMarkers();
+
+      expect(await service.getImage(42, 'micro')).toBe(path.join(tempDir, '42-micro.jpg'));
+    });
+  });
 });

@@ -438,6 +438,10 @@ export const bggApi = {
   stopEnrichment: (): Promise<{ message: string; stopped: boolean }> => {
     return fetchApi<{ message: string; stopped: boolean }>('/api/bgg/enrich', { method: 'DELETE' }, true);
   },
+
+  clearImageMarkers: (): Promise<{ cleared: number }> => {
+    return fetchApi<{ cleared: number }>('/api/bgg/image-markers', { method: 'DELETE' }, true);
+  },
 };
 
 // Account API

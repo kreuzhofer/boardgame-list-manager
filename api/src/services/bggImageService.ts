@@ -291,6 +291,19 @@ class BggImageService {
   }
 
   /**
+   * Delete all no-image markers so the next request for those games looks
+   * the image up again. Cached images are kept. Returns the number deleted.
+   */
+  clearNoImageMarkers(): number {
+    this.ensureInitialized();
+    const markers = fs.readdirSync(this.cacheDir).filter((name) => /^\d+-noimage$/.test(name));
+    for (const name of markers) {
+      fs.rmSync(path.join(this.cacheDir, name), { force: true });
+    }
+    return markers.length;
+  }
+
+  /**
    * Check if a fetch is currently in progress for a BGG ID
    */
   isInFlight(bggId: number): boolean {

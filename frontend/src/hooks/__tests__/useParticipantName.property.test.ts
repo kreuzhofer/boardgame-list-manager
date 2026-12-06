@@ -56,7 +56,7 @@ describe('useParticipantName - Property-Based Tests', () => {
             localStorage.clear();
 
             // Step 1: Render the hook
-            const { result, rerender } = renderHook(() => useParticipantName());
+            const { result } = renderHook(() => useParticipantName());
 
             // Step 2: Store the name using setParticipantName
             act(() => {

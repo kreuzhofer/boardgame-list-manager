@@ -6,7 +6,7 @@
 
 import { describe, it, expect } from 'vitest';
 import * as fc from 'fast-check';
-import { getAddButtonState, type AddButtonState } from '../UnifiedSearchBar';
+import { getAddButtonState } from '../UnifiedSearchBar';
 import type { BggSearchResult } from '../../types';
 
 // Arbitrary for generating game names
@@ -59,7 +59,7 @@ describe('UnifiedSearchBar Properties', () => {
         fc.property(
           fc.integer({ min: 1, max: 10 }), // M matching games (at least 1)
           fc.integer({ min: 0, max: 10 }), // N visible BGG results
-          (matchingGamesCount, visibleBggCount) => {
+          (matchingGamesCount) => {
             // Test all In-Liste indices
             for (let index = 0; index < matchingGamesCount; index++) {
               const isInListeSection = index < matchingGamesCount;

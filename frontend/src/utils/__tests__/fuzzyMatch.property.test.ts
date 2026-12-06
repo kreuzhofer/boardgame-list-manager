@@ -9,7 +9,7 @@
 
 import { describe, it, expect } from 'vitest';
 import * as fc from 'fast-check';
-import { editDistance, fuzzyMatch, DEFAULT_FUZZY_CONFIG } from '../fuzzyMatch';
+import { editDistance, fuzzyMatch } from '../fuzzyMatch';
 
 describe('editDistance', () => {
   describe('Property: Edit distance mathematical properties', () => {

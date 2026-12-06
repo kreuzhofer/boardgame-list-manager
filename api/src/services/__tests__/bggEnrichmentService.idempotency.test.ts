@@ -9,13 +9,19 @@
 import * as fc from 'fast-check';
 import { prisma } from '../../lib/prisma';
 import { BggEnrichmentService } from '../bggEnrichmentService';
+import { BggXmlApiClient } from '../bggXmlApiClient';
 
-// Mock fetch to avoid actual API calls
+// Fake transport for the XML API client: no real BGG calls.
 const mockFetch = jest.fn();
-global.fetch = mockFetch;
 
 describe('BggEnrichmentService Idempotency Property Tests', () => {
-  const service = new BggEnrichmentService();
+  const client = new BggXmlApiClient({
+    token: 'test-token',
+    minIntervalMs: 5000,
+    fetchImpl: mockFetch as unknown as typeof fetch,
+    log: () => undefined,
+  });
+  const service = new BggEnrichmentService(client);
 
   // Clean up test data after each test
   afterEach(async () => {
@@ -152,23 +158,12 @@ describe('BggEnrichmentService Idempotency Property Tests', () => {
         },
       });
 
-      // Mock fetch to return new data
-      const newHtml = `
-        <html><script>
-        GEEK.geekitemPreload = {
-          "item": {
-            "name": "New Name",
-            "description": "New description",
-            "links": {}
-          }
-        };
-        GEEK.geekitemSettings = {};
-        </script></html>
-      `;
-      mockFetch.mockResolvedValueOnce({
-        ok: true,
-        text: () => Promise.resolve(newHtml),
-      });
+      // Mock the BGG XML API to return new data
+      const newXml =
+        '<?xml version="1.0" encoding="utf-8"?><items termsofuse="https://boardgamegeek.com/xmlapi/termsofuse">' +
+        `<item type="boardgame" id="${bggId}"><name type="primary" sortindex="1" value="New Name" />` +
+        '<description>New description</description></item></items>';
+      mockFetch.mockResolvedValueOnce(new Response(newXml, { status: 200 }));
 
       // Call with force=true
       const result = await service.enrichGame(bggId, true);
@@ -179,6 +174,11 @@ describe('BggEnrichmentService Idempotency Property Tests', () => {
       // Should return new data
       expect(result.primaryName).toBe('New Name');
       expect(result.description).toBe('New description');
+
+      // Raw XML item stored for re-extraction
+      const dbGame = await prisma.bggGame.findUnique({ where: { id: bggId } });
+      expect((dbGame!.rawXmlItem as any).id).toBe(String(bggId));
+      expect(dbGame!.scrapingDone).toBe(true);
 
       await prisma.bggGame.delete({ where: { id: bggId } });
     });

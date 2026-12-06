@@ -28,31 +28,6 @@ const gameNameArbitrary = fc
 // Arbitrary for generating optional BGG IDs
 const bggIdArbitrary = fc.option(fc.integer({ min: 1, max: 999999 }), { nil: null });
 
-// Arbitrary for generating a game with configurable ownership and BGG ID
-const gameArbitrary = (currentParticipantId: string) =>
-  fc.record({
-    id: fc.uuid(),
-    name: gameNameArbitrary,
-    owner: fc.option(
-      fc.record({
-        id: fc.oneof(fc.constant(currentParticipantId), userIdArbitrary),
-        name: fc.string({ minLength: 1, maxLength: 30 }),
-      }),
-      { nil: null }
-    ),
-    bggId: bggIdArbitrary,
-    yearPublished: fc.option(fc.integer({ min: 1900, max: 2030 }), { nil: null }),
-    bggRating: fc.option(fc.float({ min: 1, max: 10, noNaN: true }), { nil: null }),
-    addedAsAlternateName: fc.constant(null),
-    alternateNames: fc.constant([]),
-    isPrototype: fc.boolean(),
-    isHidden: fc.constant(false),
-    players: fc.constant([]),
-    bringers: fc.constant([]),
-    status: fc.constantFrom('wunsch', 'verfuegbar') as fc.Arbitrary<'wunsch' | 'verfuegbar'>,
-    createdAt: fc.date(),
-  }) as fc.Arbitrary<Game>;
-
 describe('GameCard Property Tests - Prototype Toggle', () => {
   /**
    * Property 2: Mobile Actions Menu Visibility

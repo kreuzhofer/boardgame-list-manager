@@ -6,6 +6,20 @@ dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
 // Also try local .env if exists
 dotenv.config();
 
+const BGG_API_MIN_INTERVAL_FLOOR_MS = 1000;
+
+/** Fail fast on a malformed or too-aggressive BGG_API_MIN_INTERVAL_MS. */
+function parseMinInterval(raw: string | undefined): number {
+  if (raw === undefined || raw.trim() === '') return 5000;
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value < BGG_API_MIN_INTERVAL_FLOOR_MS) {
+    throw new Error(
+      `BGG_API_MIN_INTERVAL_MS must be an integer >= ${BGG_API_MIN_INTERVAL_FLOOR_MS}, got "${raw}"`,
+    );
+  }
+  return value;
+}
+
 export const config = {
   database: {
     url: process.env.DATABASE_URL || `postgresql://postgres:${process.env.DB_PASSWORD || 'postgres'}@localhost:${process.env.DB_PORT || '5456'}/${process.env.DB_NAME || 'boardgame_event'}`,
@@ -36,6 +50,13 @@ export const config = {
     scrapeEnabled: process.env.BGG_SCRAPE_ENABLED !== 'false',
     cacheDir: process.env.BGG_IMAGE_CACHE_DIR || '/app/cache/bgg-images',
     crawlerUrl: process.env.CRAWLER_URL || '',
+  },
+  bggApi: {
+    // Bearer token of a registered BGG XML API2 application. Empty →
+    // enrichment/thumbnail lookups fail with an explicit error.
+    token: process.env.BGG_API_TOKEN || '',
+    // Minimum spacing between request starts to BGG (BGG asks for ~5 s).
+    minIntervalMs: parseMinInterval(process.env.BGG_API_MIN_INTERVAL_MS),
   },
   webhooks: {
     // Buy Me a Coffee webhook secret. When set, incoming /api/webhooks/bmc

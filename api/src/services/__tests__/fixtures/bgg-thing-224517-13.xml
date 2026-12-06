@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="utf-8"?><items termsofuse="https://boardgamegeek.com/xmlapi/termsofuse"><item type="boardgame" id="224517">
+         <thumbnail>https://cf.geekdo-images.com/x3zxjr-Vw5iU4yDPg70Jgw__small/img/o18rjEemoWaVru9Y2TyPwuIaRfE=/fit-in/200x150/filters:strip_icc()/pic3490053.jpg</thumbnail>
+      <image>https://cf.geekdo-images.com/x3zxjr-Vw5iU4yDPg70Jgw__original/img/FpyxH41Y6_ROoePAilPNEhXnzO8=/0x0/filters:format(jpeg)/pic3490053.jpg</image>
+				<name type="primary" sortindex="1" value="Brass: Birmingham" />
+				<name type="alternate" sortindex="1" value="Brass. Бирмингем" />
+				<name type="alternate" sortindex="1" value="Brass. Бірмінгем" />
+				<name type="alternate" sortindex="1" value="ブラス：バーミンガム" />
+				<name type="alternate" sortindex="1" value="工业革命：伯明翰(Chinese edition) (2018)" />
+				<name type="alternate" sortindex="1" value="工業革命：伯明翰" />
+				<name type="alternate" sortindex="1" value="브라스: 버밍엄" />
+						               													<description>Brass: Birmingham is an economic strategy game sequel to Brass. Brass: Birmingham tells the story of competing entrepreneurs in Birmingham during the industrial revolution between the years of 1770 and 1870.&#10;&#10;It offers a very different story arc and experience from its predecessor. As in its predecessor, you must develop, build and establish your industries and network in an effort to exploit low or high market demands. The game is played over two halves: the canal era (years 1770-1830) and the rail era (years 1830-1870). To win the game, score the most VPs. VPs are counted at the end of each half for the canals, rails and established (flipped) industry tiles.&#10;&#10;Each round, players take turns according to the turn order track, receiving two actions to perform any of the following actions (found in the original game):&#10;&#10;1) Build - Pay required resources and place an industry tile.&#10;2) Network - Add a rail / canal link, expanding your network.&#10;3) Develop - Increase the VP value of an industry.&#10;4) Sell - Sell your cotton, manufactured goods and pottery.&#10;5) Loan - Take a &amp;pound;30 loan and reduce your income.&#10;&#10;Brass: Birmingham also features a new sixth action:&#10;&#10;6) Scout - Discard three cards and take a wild location and wild industry card. (This action replaces Double Action Build in original Brass.)&#10;&#10;</description>
+										      	               				<yearpublished value="2018" />
+						               				<minplayers value="2" />
+						               				<maxplayers value="4" />
+						      			<poll name="suggested_numplayers" title="User Suggested Number of Players" totalvotes="1483">
+		<results numplayers="1">		
+					<result value="Best" numvotes="1" />
+					<result value="Recommended" numvotes="74" />
+					<result value="Not Recommended" numvotes="811" />
+				</results>					
+		<results numplayers="2">		
+					<result value="Best" numvotes="140" />
+					<result value="Recommended" numvotes="927" />
+					<result value="Not Recommended" numvotes="194" />
+				</results>					
+		<results numplayers="3">		
+					<result value="Best" numvotes="797" />
+					<result value="Recommended" numvotes="479" />
+					<result value="Not Recommended" numvotes="21" />
+				</results>					
+		<results numplayers="4">		
+					<result value="Best" numvotes="831" />
+					<result value="Recommended" numvotes="382" />
+					<result value="Not Recommended" numvotes="57" />
+				</results>					
+		<results numplayers="4+">		
+					<result value="Best" numvotes="3" />
+					<result value="Recommended" numvotes="6" />
+					<result value="Not Recommended" numvotes="683" />
+				</results>					
+	</poll>
+<poll-summary name="suggested_numplayers"  title="User Suggested Number of Players">
+  <result name="bestwith" value="Best with 3–4 players" />
+  <result name="recommmendedwith" value="Recommended with 2–4 players" />
+</poll-summary> 			               				<playingtime value="120" />
+						               				<minplaytime value="60" />
+						               				<maxplaytime value="120" />
+						               				<minage value="14" />
+					<link type="boardgamecategory" id="2726" value="Age of Reason" />
+					<link type="boardgamecategory" id="1021" value="Economic" />
+					<link type="boardgamecategory" id="1088" value="Industry / Manufacturing" />
+					<link type="boardgamecategory" id="2710" value="Post-Napoleonic" />
+					<link type="boardgamecategory" id="1034" value="Trains" />
+					<link type="boardgamecategory" id="1011" value="Transportation" />
+					<link type="boardgamemechanic" id="2001" value="Action Points" />
+					<link type="boardgamemechanic" id="2956" value="Chaining" />
+					<link type="boardgamemechanic" id="2875" value="End Game Bonuses" />
+					<link type="boardgamemechanic" id="2040" value="Hand Management" />
+					<link type="boardgamemechanic" id="2902" value="Income" />
+					<link type="boardgamemechanic" id="2904" value="Loans" />
+					<link type="boardgamemechanic" id="2900" value="Market" />
+					<link type="boardgamemechanic" id="3099" value="Multi-Use Cards" />
+					<link type="boardgamemechanic" id="2081" value="Network and Route Building" />
+					<link type="boardgamemechanic" id="2911" value="Ownership" />
+					<link type="boardgamemechanic" id="3100" value="Tags" />
+					<link type="boardgamemechanic" id="2849" value="Tech Trees / Tech Tracks" />
+					<link type="boardgamemechanic" id="2002" value="Tile Placement" />
+					<link type="boardgamemechanic" id="2826" value="Turn Order: Stat-Based" />
+					<link type="boardgamemechanic" id="2897" value="Variable Set-up" />
+					<link type="boardgamedesigner" id="32887" value="Gavan Brown" />
+					<link type="boardgamedesigner" id="32943" value="Matt Tolman" />
+					<link type="boardgamedesigner" id="6" value="Martin Wallace" />
+					<link type="boardgameartist" id="32887" value="Gavan Brown" />
+					<link type="boardgameartist" id="70571" value="Lina Cossette" />
+					<link type="boardgameartist" id="70568" value="David Forest" />
+					<link type="boardgameartist" id="140907" value="Gui Landgraf" />
+					<link type="boardgameartist" id="38179" value="Damien Mammoliti" />
+					<link type="boardgameartist" id="174251" value="Mr. Cuddington" />
+					<link type="boardgameartist" id="32943" value="Matt Tolman" />
+					<link type="boardgamepublisher" id="21765" value="Roxley" />
+					<link type="boardgamepublisher" id="3475" value="Arclight Games" />
+					<link type="boardgamepublisher" id="44580" value="Board Game Rookie" />
+   		<statistics page="1">
+								<ratings >
+			<usersrated value="61355" />
+			<average value="8.55654" />
+			<bayesaverage value="8.38819" />
+			<ranks>
+															<rank type="subtype" id="1" name="boardgame" friendlyname="Board Game Rank" value="1" bayesaverage="8.38819" />
+																				<rank type="family" id="5497" name="strategygames" friendlyname="Strategy Game Rank" value="1" bayesaverage="8.3982" />
+												</ranks>
+			<stddev value="1.43398" />
+			<median value="0" />
+			<owned value="88223" />
+			<trading value="403" />
+			<wanting value="1709" />
+			<wishing value="22830" />
+			<numcomments value="8306" />
+			<numweights value="3008" />
+			<averageweight value="3.8574" />
+			</ratings>
+								</statistics>
+</item>
+<item type="boardgame" id="13">
+         <thumbnail>https://cf.geekdo-images.com/0XODRpReiZBFUffEcqT5-Q__small/img/SNVfF23OQafv3u8xdFolJnMkBoM=/fit-in/200x150/filters:strip_icc()/pic9156909.png</thumbnail>
+      <image>https://cf.geekdo-images.com/0XODRpReiZBFUffEcqT5-Q__original/img/oRc0AomWA9ZtFqQDZiZbIyKE1j0=/0x0/filters:format(png)/pic9156909.png</image>
+				<name type="primary" sortindex="1" value="Catan" />
+				<name type="alternate" sortindex="1" value="Catan (Колонизаторы)" />
+				<name type="alternate" sortindex="1" value="Catan telepesei" />
+				<name type="alternate" sortindex="1" value="Catan: Das Spiel" />
+				<name type="alternate" sortindex="1" value="Catan: Die Bordspel" />
+				<name type="alternate" sortindex="1" value="Catan: El Juego" />
+				<name type="alternate" sortindex="1" value="Catan: Gra planszowa" />
+				<name type="alternate" sortindex="1" value="Catan: Il Gioco" />
+				<name type="alternate" sortindex="1" value="Catan: Landnemarnir" />
+				<name type="alternate" sortindex="1" value="Catan: O Jogo" />
+				<name type="alternate" sortindex="1" value="Catan: Osnovna igra" />
+				<name type="alternate" sortindex="1" value="Catan: Základní hra" />
+				<name type="alternate" sortindex="1" value="Catane" />
+				<name type="alternate" sortindex="1" value="Catanin Uudisasukkaat" />
+				<name type="alternate" sortindex="3" value="I Coloni di Catan" />
+				<name type="alternate" sortindex="3" value="I Coloni di Catan: Il Gioco" />
+				<name type="alternate" sortindex="3" value="I Coloni di Katan" />
+				<name type="alternate" sortindex="1" value="Coloniștii din Catan" />
+				<name type="alternate" sortindex="1" value="Colonizadores de Catan" />
+				<name type="alternate" sortindex="5" value="Los Colonos de Catán" />
+				<name type="alternate" sortindex="5" value="Les Colons de Catane" />
+				<name type="alternate" sortindex="5" value="Les Colons de Katäne" />
+				<name type="alternate" sortindex="4" value="Os Descobridores de Catan" />
+				<name type="alternate" sortindex="5" value="Los Descubridores de Catán" />
+				<name type="alternate" sortindex="1" value="Els Colons de Catan" />
+				<name type="alternate" sortindex="1" value="Katan" />
+				<name type="alternate" sortindex="1" value="Katan no Kaitakusya" />
+				<name type="alternate" sortindex="1" value="Katanas ieceïotâji" />
+				<name type="alternate" sortindex="1" value="Katanas Ieceļotāji" />
+				<name type="alternate" sortindex="1" value="Katani Asustajad" />
+				<name type="alternate" sortindex="1" value="Katano salos naujakuriai" />
+				<name type="alternate" sortindex="1" value="Katano Salos Naujakuriai" />
+				<name type="alternate" sortindex="4" value="De Kolonisten van Catan" />
+				<name type="alternate" sortindex="1" value="Naseljenci otoka Catan" />
+				<name type="alternate" sortindex="1" value="Naseljenici ostrva Katan" />
+				<name type="alternate" sortindex="1" value="Naseljenici ostrva Katan / Насељеници острва Катан" />
+				<name type="alternate" sortindex="1" value="Naseljenici Otoka Catan" />
+				<name type="alternate" sortindex="5" value="Die Ontdekkers van Catan" />
+				<name type="alternate" sortindex="1" value="Osadníci z Katanu" />
+				<name type="alternate" sortindex="1" value="Osadnicy z Catanu" />
+				<name type="alternate" sortindex="5" value="The Settlers" />
+				<name type="alternate" sortindex="1" value="Settlers fra Catan" />
+				<name type="alternate" sortindex="5" value="The Settlers fra Catan" />
+				<name type="alternate" sortindex="1" value="Settlers från Catan" />
+				<name type="alternate" sortindex="5" value="The Settlers från Catan" />
+				<name type="alternate" sortindex="5" value="The Settlers of Catan" />
+				<name type="alternate" sortindex="5" value="Die Siedler von Catan" />
+				<name type="alternate" sortindex="1" value="World&#039;s Smallest Catan" />
+				<name type="alternate" sortindex="1" value="Οι Άποικοι του Κατάν" />
+				<name type="alternate" sortindex="1" value="Заселниците на Катан" />
+				<name type="alternate" sortindex="1" value="Катан" />
+				<name type="alternate" sortindex="1" value="Колонизаторы" />
+				<name type="alternate" sortindex="1" value="המתיישבים של קטאן" />
+				<name type="alternate" sortindex="1" value="קטאן" />
+				<name type="alternate" sortindex="1" value="นักบุกเบิกแห่ง Catan" />
+				<name type="alternate" sortindex="1" value="カタン スタンダード版" />
+				<name type="alternate" sortindex="1" value="カタンの開拓者" />
+				<name type="alternate" sortindex="1" value="カタンの開拓者たち" />
+				<name type="alternate" sortindex="1" value="カタンの開拓者たち スタンダード版" />
+				<name type="alternate" sortindex="1" value="卡坦 : 基礎" />
+				<name type="alternate" sortindex="1" value="卡坦岛" />
+				<name type="alternate" sortindex="1" value="卡坦島" />
+				<name type="alternate" sortindex="1" value="카탄" />
+				<name type="alternate" sortindex="1" value="카탄: 보드게임의 제왕" />
+				<name type="alternate" sortindex="1" value="카탄의 개척자" />
+						               													<description>In CATAN (formerly The Settlers of Catan), players try to be the dominant force on the island of Catan by building settlements, cities and roads. On each turn dice are rolled to determine which resources the island produces. Players build structures by 'spending' resources (sheep, wheat, wood, brick and ore) which are represented by the relevant resource cards; each land type, with the exception of the unproductive desert, produces a specific resource: hills produce brick, forests produce wood, mountains produce ore, fields produce wheat, and pastures produce sheep.&#10;&#10;Set-up includes randomly placing large hexagonal tiles (each depicting one of the five resource-producing terrain types--or the desert) in a honeycomb shape and surrounding them with water tiles, some of which contain ports of exchange. A number disk, the value of which will correspond to the roll of two 6-sided dice, are placed on each terrain tile. Each player is given two settlements (think: houses) and roads (sticks) which are placed on intersections and borders of the terrain tiles. Players collect a hand of resource cards based on which terrain tiles their last-placed settlement is adjacent to. A robber pawn is placed on the desert tile.&#10;&#10;A turn consists of rolling the dice, collecting resource cards based on this dice roll and the position of settlements (or upgraded cities&amp;mdash;think: hotels), turning in resource cards (if possible and desired) for improvements, trading cards at a port, possibly playing a development card, or trading resource cards with other players. If the dice roll is a 7, the active player moves the robber to a new terrain tile and steals a resource card from another player who has a settlement adjacent to that tile.&#10;&#10;Points are accumulated by building settlements and cities, having the longest road or the largest army (from some of the development cards), and gathering certain development cards that simply award victory points. When a player has gathered 10 points (some of which may be held in secret), s/he announces this and claims the win.&#10;&#10;</description>
+										      	               				<yearpublished value="1995" />
+						               				<minplayers value="3" />
+						               				<maxplayers value="4" />
+						      			<poll name="suggested_numplayers" title="User Suggested Number of Players" totalvotes="2223">
+		<results numplayers="1">		
+					<result value="Best" numvotes="1" />
+					<result value="Recommended" numvotes="4" />
+					<result value="Not Recommended" numvotes="1579" />
+				</results>					
+		<results numplayers="2">		
+					<result value="Best" numvotes="17" />
+					<result value="Recommended" numvotes="273" />
+					<result value="Not Recommended" numvotes="1408" />
+				</results>					
+		<results numplayers="3">		
+					<result value="Best" numvotes="742" />
+					<result value="Recommended" numvotes="1191" />
+					<result value="Not Recommended" numvotes="114" />
+				</results>					
+		<results numplayers="4">		
+					<result value="Best" numvotes="1581" />
+					<result value="Recommended" numvotes="479" />
+					<result value="Not Recommended" numvotes="48" />
+				</results>					
+		<results numplayers="4+">		
+					<result value="Best" numvotes="64" />
+					<result value="Recommended" numvotes="211" />
+					<result value="Not Recommended" numvotes="1009" />
+				</results>					
+	</poll>
+<poll-summary name="suggested_numplayers"  title="User Suggested Number of Players">
+  <result name="bestwith" value="Best with 4 players" />
+  <result name="recommmendedwith" value="Recommended with 3–4 players" />
+</poll-summary> 			               				<playingtime value="120" />
+						               				<minplaytime value="60" />
+						               				<maxplaytime value="120" />
+						               				<minage value="10" />
+					<link type="boardgamecategory" id="1021" value="Economic" />
+					<link type="boardgamecategory" id="1026" value="Negotiation" />
+					<link type="boardgamemechanic" id="2956" value="Chaining" />
+					<link type="boardgamemechanic" id="2072" value="Dice Rolling" />
+					<link type="boardgamemechanic" id="2040" value="Hand Management" />
+					<link type="boardgamemechanic" id="2026" value="Hexagon Grid" />
+					<link type="boardgamemechanic" id="2987" value="Hidden Victory Points" />
+					<link type="boardgamemechanic" id="2902" value="Income" />
+					<link type="boardgamemechanic" id="2900" value="Market" />
+					<link type="boardgamemechanic" id="2011" value="Modular Board" />
+					<link type="boardgamemechanic" id="2915" value="Negotiation" />
+					<link type="boardgamemechanic" id="2081" value="Network and Route Building" />
+					<link type="boardgamemechanic" id="2876" value="Race" />
+					<link type="boardgamemechanic" id="2909" value="Random Production" />
+					<link type="boardgamemechanic" id="2686" value="Take That" />
+					<link type="boardgamemechanic" id="2008" value="Trading" />
+					<link type="boardgamemechanic" id="2897" value="Variable Set-up" />
+					<link type="boardgamedesigner" id="11" value="Klaus Teuber" />
+					<link type="boardgameartist" id="12036" value="Volkan Baga" />
+					<link type="boardgameartist" id="12382" value="Tanja Donner" />
+					<link type="boardgameartist" id="13034" value="Pete Fenlon" />
+					<link type="boardgameartist" id="5442" value="Jason Hawkins" />
+					<link type="boardgameartist" id="107207" value="Eric Hibbeler" />
+					<link type="boardgameartist" id="26874" value="Michaela Kienle" />
+					<link type="boardgameartist" id="133362" value="Andreas Klober" />
+					<link type="boardgameartist" id="4959" value="Harald Lieske" />
+					<link type="boardgameartist" id="11825" value="Michael Menzel" />
+					<link type="boardgameartist" id="24191" value="Marion Pott" />
+					<link type="boardgameartist" id="106728" value="Quentin Regnes" />
+					<link type="boardgameartist" id="11898" value="Andreas Resch" />
+					<link type="boardgameartist" id="25612" value="Matt Schwabel" />
+					<link type="boardgameartist" id="11" value="Klaus Teuber" />
+					<link type="boardgameartist" id="12063" value="Stephen Graham Walsh" />
+					<link type="boardgamepublisher" id="37" value="KOSMOS" />
+					<link type="boardgamepublisher" id="24874" value="64 Ounce Games" />
+					<link type="boardgamepublisher" id="267" value="999 Games" />
+   		<statistics page="1">
+								<ratings >
+			<usersrated value="145832" />
+			<average value="7.08945" />
+			<bayesaverage value="6.90049" />
+			<ranks>
+															<rank type="subtype" id="1" name="boardgame" friendlyname="Board Game Rank" value="622" bayesaverage="6.90049" />
+																				<rank type="family" id="5497" name="strategygames" friendlyname="Strategy Game Rank" value="600" bayesaverage="6.76888" />
+											<rank type="family" id="5499" name="familygames" friendlyname="Family Game Rank" value="216" bayesaverage="6.84821" />
+												</ranks>
+			<stddev value="1.50726" />
+			<median value="0" />
+			<owned value="247860" />
+			<trading value="2416" />
+			<wanting value="523" />
+			<wishing value="8475" />
+			<numcomments value="24350" />
+			<numweights value="8674" />
+			<averageweight value="2.2792" />
+			</ratings>
+								</statistics>
+</item>
+</items>

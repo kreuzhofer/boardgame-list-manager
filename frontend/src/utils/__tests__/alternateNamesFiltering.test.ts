@@ -100,7 +100,7 @@ describe('Alternate Names Filtering - Unit Tests', () => {
         id: '1',
         name: 'Catan',
       });
-      // @ts-ignore - testing undefined case
+      // @ts-expect-error - testing undefined case
       game.alternateNames = undefined;
 
       const results = filterByName([game], 'Catan');

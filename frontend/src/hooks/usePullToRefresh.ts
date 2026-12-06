@@ -24,7 +24,7 @@ interface UsePullToRefreshReturn {
  */
 export function isStandaloneMode(): boolean {
   // iOS Safari standalone mode
-  const isIOSStandalone = (window.navigator as any).standalone === true;
+  const isIOSStandalone = (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
   
   // Android/Chrome standalone mode via display-mode media query
   const isDisplayStandalone = window.matchMedia('(display-mode: standalone)').matches;

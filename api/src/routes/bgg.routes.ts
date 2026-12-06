@@ -12,11 +12,49 @@ import * as fs from 'fs';
 import { bggService, bggImageService } from '../services';
 import { bggImportService } from '../services/bggImportService';
 import { bggEnrichmentService } from '../services/bggEnrichmentService';
+import {
+  BggApiAuthError,
+  BggApiConfigError,
+  BggApiError,
+  BggItemNotFoundError,
+} from '../services/bggXmlApiClient';
 import { requireAuth, requireAdmin } from '../middleware/auth.middleware';
 import { prisma } from '../lib/prisma';
 import type { ImageSize } from '../services/bggImageService';
 
 const router = Router();
+
+/**
+ * Map BGG XML API failures to an HTTP error response. Returns null for
+ * errors that aren't BGG-API specific. Messages never include the token.
+ */
+function bggApiErrorResponse(error: unknown): { status: number; code: string; message: string } | null {
+  if (error instanceof BggItemNotFoundError) {
+    return { status: 404, code: 'BGG_ITEM_NOT_FOUND', message: 'Spiel bei BoardGameGeek nicht gefunden.' };
+  }
+  if (error instanceof BggApiConfigError) {
+    return {
+      status: 503,
+      code: 'BGG_API_NOT_CONFIGURED',
+      message: 'BGG-Anbindung ist nicht konfiguriert (BGG_API_TOKEN fehlt).',
+    };
+  }
+  if (error instanceof BggApiAuthError) {
+    return {
+      status: 503,
+      code: 'BGG_API_AUTH_FAILED',
+      message: 'BGG hat die Anfrage abgelehnt (Token ungültig oder abgelaufen).',
+    };
+  }
+  if (error instanceof BggApiError) {
+    return {
+      status: 503,
+      code: 'BGG_API_ERROR',
+      message: 'BGG-Daten konnten nicht abgerufen werden. Bitte später erneut versuchen.',
+    };
+  }
+  return null;
+}
 
 /**
  * GET /api/bgg/search
@@ -254,6 +292,11 @@ router.post('/enrich', requireAuth, requireAdmin, async (req: Request, res: Resp
       });
     }
   } catch (error) {
+    const mapped = bggApiErrorResponse(error);
+    if (mapped) {
+      console.error(`Error starting enrichment: ${(error as Error).message}`);
+      return res.status(mapped.status).json({ error: { code: mapped.code, message: mapped.message } });
+    }
     console.error('Error starting enrichment:', error);
     return res.status(500).json({
       error: {
@@ -320,8 +363,14 @@ router.post('/enrich/:bggId', async (req: Request, res: Response) => {
     const enrichmentData = await bggEnrichmentService.enrichGame(bggIdNum, force);
     return res.json(enrichmentData);
   } catch (error) {
+    const mapped = bggApiErrorResponse(error);
+    if (mapped) {
+      console.error(`Error enriching game ${req.params.bggId}: ${(error as Error).message}`);
+      return res.status(mapped.status).json({ error: { code: mapped.code, message: mapped.message } });
+    }
+
     const errorMessage = (error as Error).message;
-    
+
     if (errorMessage.includes('not found')) {
       return res.status(404).json({
         error: {

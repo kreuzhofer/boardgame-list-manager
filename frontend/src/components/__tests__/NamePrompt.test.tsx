@@ -9,7 +9,6 @@ import { NamePrompt, MAX_USERNAME_LENGTH } from '../NamePrompt';
  */
 describe('NamePrompt Length Validation', () => {
   const mockOnNameSubmitted = vi.fn();
-  const mockOnCancel = vi.fn();
 
   beforeEach(() => {
     vi.clearAllMocks();

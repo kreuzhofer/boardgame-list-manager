@@ -200,6 +200,10 @@ model BggGame {
   /// "re-extract from cache" admin button: future schema bumps run
   /// the extractor against this without re-fetching from BGG.
   rawPreload     Json?     @map("raw_preload") @db.JsonB
+  /// Parsed BGG XML API2 `thing` <item> (entities decoded), as stored
+  /// by the XML-API enrichment. Preferred over rawPreload by the
+  /// re-extract flow; rawPreload stays for rows enriched by scraping.
+  rawXmlItem     Json?     @map("raw_xml_item") @db.JsonB
 
   // Timestamps
   createdAt DateTime @default(now()) @map("created_at")

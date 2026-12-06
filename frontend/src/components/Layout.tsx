@@ -7,6 +7,7 @@
 
 import { ReactNode, useCallback } from 'react';
 import { Link } from 'react-router-dom';
+import { BggAttribution } from './BggAttribution';
 import { Header } from './Header';
 import { MobileBottomTabs } from './MobileBottomTabs';
 import { PullToRefresh } from './PullToRefresh';
@@ -64,6 +65,7 @@ export function Layout({ children, basePath, eventName, startsAt, location, part
                 Daniel Kreuzhofer
               </a>
             </p>
+            <BggAttribution />
             <nav className="flex items-center gap-4">
               <Link to="/impressum" className="hover:text-ink transition-colors">Impressum</Link>
               <Link to="/datenschutz" className="hover:text-ink transition-colors">Datenschutz</Link>

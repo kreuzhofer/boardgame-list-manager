@@ -3,27 +3,53 @@
  * 
  * Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.8, 9.3, 9.4, 9.5
  * 
- * This service fetches images from BGG pages using configured fetch providers, stores them
- * locally in a persistent file cache, and serves them through a dedicated
- * API endpoint. All images are converted to JPEG for maximum compatibility.
+ * Image URLs come from the BGG XML API2 (`<image>` / `<thumbnail>`):
+ * from the stored `raw_xml_item` of the bgg_games row when present (no
+ * request), otherwise via a batched `thing` lookup through the shared,
+ * rate-limited XML API client. The image itself is downloaded directly
+ * from the BGG image CDN, resized/cropped to the two cached sizes and
+ * stored locally as JPEG for maximum compatibility.
  */
 
 import * as fs from 'fs';
 import * as path from 'path';
 import sharp from 'sharp';
 import { config } from '../config';
+import { prisma } from '../lib/prisma';
 import { createBggFetchQueue, BggFetchQueue } from './bggFetchQueue';
-import pageFetchService from './pageFetchService';
+import { BggThingBatcher } from './bggThingBatcher';
+import {
+  bggXmlApiClient,
+  BggApiAuthError,
+  BggApiConfigError,
+  BggItemNotFoundError,
+  BggXmlItem,
+} from './bggXmlApiClient';
 
 export type ImageSize = 'micro' | 'square200';
 
+/** Square edge length in px of each cached size (BGG's former micro / square200 crops). */
+const IMAGE_DIMENSIONS: Record<ImageSize, number> = { micro: 64, square200: 200 };
+
 /**
- * Interface for the image URLs extracted from BGG page
+ * Pick the download URL from an XML item: the full image (best quality for
+ * the 200x200 crop), else the small thumbnail (fit-in 200x150). Null when
+ * BGG has no image for the game.
  */
-interface BggImageUrls {
-  micro?: string;
-  square200?: string;
+export function selectImageUrl(item: BggXmlItem): string | null {
+  for (const key of ['image', 'thumbnail'] as const) {
+    const v = item[key];
+    if (typeof v === 'string' && /^https?:\/\//.test(v.trim())) return v.trim();
+  }
+  return null;
 }
+
+/** Errors that mean the BGG API is unusable right now (bad/missing token): never cache as "no image". */
+function isFatalBggApiError(error: unknown): boolean {
+  return error instanceof BggApiAuthError || error instanceof BggApiConfigError;
+}
+
+const defaultThingBatcher = new BggThingBatcher(bggXmlApiClient);
 
 /**
  * BggImageService class
@@ -36,7 +62,10 @@ class BggImageService {
   private scrapeEnabled: boolean;
   private initialized: boolean = false;
 
-  constructor(customCacheDir?: string) {
+  constructor(
+    customCacheDir?: string,
+    private readonly thingBatcher: BggThingBatcher = defaultThingBatcher,
+  ) {
     this.cacheDir = customCacheDir || config.bggImages.cacheDir;
     this.scrapeEnabled = config.bggImages.scrapeEnabled;
     
@@ -152,6 +181,12 @@ class BggImageService {
       
       return null;
     } catch (error) {
+      // A broken/missing token is not "image unavailable": surface it so
+      // the endpoint answers 503 and nothing gets cached.
+      if (isFatalBggApiError(error)) {
+        console.error(`[BggImageService] BGG API unusable for BGG ID ${bggId}: ${(error as Error).message}`);
+        throw error;
+      }
       // Requirement 9.3: Log error for monitoring
       console.error(`[BggImageService] Failed to fetch image for BGG ID ${bggId}:`, error);
       // Requirement 9.4: Allow retry on next request (don't cache failure)
@@ -162,95 +197,84 @@ class BggImageService {
   /**
    * Fetch and cache images for a BGG game
    * This is the function passed to the fetch queue
-   * 
-   * Requirement 1.4: Extract image URLs from GEEK.geekitemPreload JSON
-   * Requirement 1.5: Download BOTH micro and square200 images
+   *
+   * Requirement 1.5: Produce BOTH micro and square200 images
    */
   private async fetchAndCacheImages(bggId: number): Promise<void> {
-    // Fetch the BGG page HTML
-    const html = await this.fetchBggPage(bggId);
-    
-    // Requirement 1.4: Extract image URLs from embedded JSON
-    const imageUrls = this.extractImageUrls(html);
-    
-    if (!imageUrls.micro && !imageUrls.square200) {
+    const item = await this.resolveXmlItem(bggId);
+    const url = selectImageUrl(item);
+
+    if (!url) {
       // Requirement 9.5: Create marker file for games without images
       this.createNoImageMarker(bggId);
       throw new Error(`No images found for BGG ID ${bggId}`);
     }
-    
-    // Requirement 1.5: Download BOTH sizes (converted to JPEG)
-    if (imageUrls.micro) {
-      await this.downloadImage(imageUrls.micro, this.getImagePath(bggId, 'micro'));
-    }
-    
-    if (imageUrls.square200) {
-      await this.downloadImage(imageUrls.square200, this.getImagePath(bggId, 'square200'));
-    }
+
+    const source = await this.downloadImage(url);
+    // Render both sizes before writing either, so a failure leaves no
+    // half-populated cache entry.
+    const [micro, square200] = await Promise.all([
+      this.toSquareJpeg(source, IMAGE_DIMENSIONS.micro),
+      this.toSquareJpeg(source, IMAGE_DIMENSIONS.square200),
+    ]);
+    fs.writeFileSync(this.getImagePath(bggId, 'micro'), micro);
+    fs.writeFileSync(this.getImagePath(bggId, 'square200'), square200);
   }
 
   /**
-   * Fetch BGG page HTML using configured fetch providers
+   * The game's XML item: stored `raw_xml_item` if present (no BGG request),
+   * else a batched lookup through the shared XML API client.
    */
-  private async fetchBggPage(bggId: number): Promise<string> {
-    const result = await pageFetchService.fetchBggPage(bggId);
-    return result.html;
-  }
-
-  /**
-   * Extract image URLs from BGG page HTML
-   * Requirement 1.4: Extract from GEEK.geekitemPreload JSON object
-   */
-  extractImageUrls(html: string): BggImageUrls {
-    const result: BggImageUrls = {};
-    
-    // Extract from GEEK.geekitemPreload JSON (method from bgg-image-test.js)
-    const geekitemMatch = html.match(/GEEK\.geekitemPreload\s*=\s*(\{[\s\S]*?\});[\s\n]*GEEK\.geekitemSettings/);
-    
-    if (geekitemMatch) {
-      try {
-        const geekitem = JSON.parse(geekitemMatch[1]);
-        if (geekitem.item?.images) {
-          result.micro = geekitem.item.images.micro;
-          result.square200 = geekitem.item.images.square200;
-        }
-      } catch (e) {
-        console.error('[BggImageService] Failed to parse geekitem JSON:', e);
-      }
+  private async resolveXmlItem(bggId: number): Promise<BggXmlItem> {
+    const row = await prisma.bggGame.findUnique({
+      where: { id: bggId },
+      select: { rawXmlItem: true },
+    });
+    if (row?.rawXmlItem && typeof row.rawXmlItem === 'object') {
+      console.log(`[BggImageService] BGG ID ${bggId}: using stored XML item`);
+      return row.rawXmlItem as BggXmlItem;
     }
-    
-    return result;
+
+    console.log(`[BggImageService] BGG ID ${bggId}: looking up image via BGG XML API`);
+    const item = await this.thingBatcher.request(bggId);
+    if (!item) {
+      // Not found on BGG: like a missing page before, no marker (retry later)
+      throw new BggItemNotFoundError(bggId);
+    }
+    return item;
   }
 
   /**
-   * Download an image from URL, convert to JPEG, and save to file
-   * 
-   * Note: We fetch images directly from BGG CDN without ScraperAPI
-   * since image CDNs don't need JavaScript rendering.
-   * All images are converted to JPEG for maximum browser compatibility
-   * (older iOS Safari doesn't support WebP).
+   * Download an image from the BGG image CDN (cf.geekdo-images.com).
+   * Fetched directly: the CDN is not behind the Cloudflare challenge
+   * that blocks BGG's HTML pages.
    */
-  private async downloadImage(url: string, filepath: string): Promise<void> {
-    // Fetch directly from BGG CDN
+  private async downloadImage(url: string): Promise<Buffer> {
     const response = await fetch(url, {
       headers: {
         'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36',
         'Accept': 'image/webp,image/apng,image/*,*/*;q=0.8',
       },
     });
-    
+
     if (!response.ok) {
       throw new Error(`Failed to download image: ${response.status} ${response.statusText}`);
     }
-    
-    const buffer = Buffer.from(await response.arrayBuffer());
-    
-    // Convert to JPEG using sharp for maximum compatibility
-    const jpegBuffer = await sharp(buffer)
+
+    return Buffer.from(await response.arrayBuffer());
+  }
+
+  /**
+   * Center-crop to a square of `edge` px and encode as JPEG. All images
+   * are JPEG for maximum browser compatibility (older iOS Safari doesn't
+   * support WebP).
+   */
+  private toSquareJpeg(source: Buffer, edge: number): Promise<Buffer> {
+    return sharp(source)
+      .resize(edge, edge, { fit: 'cover' })
+      .flatten({ background: '#ffffff' })
       .jpeg({ quality: 85 })
       .toBuffer();
-    
-    fs.writeFileSync(filepath, jpegBuffer);
   }
 
   /**

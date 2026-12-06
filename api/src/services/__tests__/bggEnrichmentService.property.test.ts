@@ -3,8 +3,11 @@
  * 
  * Feature: 013-bgg-database-enrichment
  * Property 5: Missing Fields Robustness
- * Property 6: Malformed JSON Error Handling
  * Property 7: HTML Sanitization
+ *
+ * Exercises the legacy geekitemPreload extractor (`reextractFromRawPreload`),
+ * which is still used to re-extract rows enriched by the former page
+ * scraper. (Property 6 covered HTML page parsing, which no longer exists.)
  * **Validates: Requirements 7.1, 7.4, 7.5**
  */
 
@@ -13,14 +16,6 @@ import { BggEnrichmentService } from '../bggEnrichmentService';
 
 describe('BggEnrichmentService Property Tests', () => {
   const service = new BggEnrichmentService();
-
-  /**
-   * Helper to create valid GEEK.geekitemPreload HTML
-   */
-  const createValidHtml = (item: any): string => {
-    const json = JSON.stringify({ item });
-    return `<html><script>GEEK.geekitemPreload = ${json};\nGEEK.geekitemSettings = {};</script></html>`;
-  };
 
   /**
    * Property 5: Missing Fields Robustness
@@ -54,10 +49,8 @@ describe('BggEnrichmentService Property Tests', () => {
     it('should handle missing optional fields without throwing', () => {
       fc.assert(
         fc.property(partialItemArbitrary, (item) => {
-          const html = createValidHtml(item);
-          
-          // Should not throw
-          const result = service.extractEnrichmentData(html);
+                    // Should not throw
+          const result = service.reextractFromRawPreload(item);
           
           // Verify structure
           expect(result).toHaveProperty('alternateNames');
@@ -99,8 +92,7 @@ describe('BggEnrichmentService Property Tests', () => {
                 boardgamedesigner: missingLinkType === 'boardgamedesigner' ? undefined : [{ name: 'Designer' }],
               },
             };
-            const html = createValidHtml(item);
-            const result = service.extractEnrichmentData(html);
+                        const result = service.reextractFromRawPreload(item);
             
             // The missing link type should result in empty array
             const fieldMap: Record<string, keyof typeof result> = {
@@ -122,49 +114,6 @@ describe('BggEnrichmentService Property Tests', () => {
     });
   });
 
-
-  /**
-   * Property 6: Malformed JSON Error Handling
-   * For any HTML string that does not contain a valid GEEK.geekitemPreload JSON object,
-   * the extraction function SHALL throw a descriptive error.
-   */
-  describe('Property 6: Malformed JSON Error Handling', () => {
-    it('should throw error for HTML without GEEK.geekitemPreload', () => {
-      fc.assert(
-        fc.property(
-          fc.string({ minLength: 0, maxLength: 500 }),
-          (randomHtml) => {
-            // Ensure the random string doesn't accidentally contain valid pattern
-            const html = randomHtml.replace(/GEEK\.geekitemPreload/g, 'INVALID');
-            
-            expect(() => service.extractEnrichmentData(html)).toThrow();
-          }
-        ),
-        { numRuns: 10 }
-      );
-    });
-
-    it('should throw error for invalid JSON in GEEK.geekitemPreload', () => {
-      fc.assert(
-        fc.property(
-          fc.string({ minLength: 1, maxLength: 50 }),
-          (invalidJson) => {
-            // Create HTML with invalid JSON
-            const html = `<html><script>GEEK.geekitemPreload = {invalid: ${invalidJson}};\nGEEK.geekitemSettings = {};</script></html>`;
-            
-            // Should throw due to invalid JSON
-            expect(() => service.extractEnrichmentData(html)).toThrow();
-          }
-        ),
-        { numRuns: 10 }
-      );
-    });
-
-    it('should throw error when item is missing from JSON', () => {
-      const html = `<html><script>GEEK.geekitemPreload = {"notItem": {}};\nGEEK.geekitemSettings = {};</script></html>`;
-      expect(() => service.extractEnrichmentData(html)).toThrow('No item found');
-    });
-  });
 
   /**
    * Property 7: HTML Sanitization
@@ -190,8 +139,7 @@ describe('BggEnrichmentService Property Tests', () => {
             name: 'Test Game',
             description: `Safe text ${dangerousHtml} more safe text`,
           };
-          const html = createValidHtml(item);
-          const result = service.extractEnrichmentData(html);
+                    const result = service.reextractFromRawPreload(item);
           
           // Should not contain script tags
           expect(result.description).not.toMatch(/<script/i);
@@ -210,8 +158,7 @@ describe('BggEnrichmentService Property Tests', () => {
               name: 'Test Game',
               description: `<div ${eventHandler}="evil()">content</div>`,
             };
-            const html = createValidHtml(item);
-            const result = service.extractEnrichmentData(html);
+                        const result = service.reextractFromRawPreload(item);
             
             // Should not contain event handlers
             expect(result.description).not.toMatch(new RegExp(eventHandler, 'i'));
@@ -226,8 +173,7 @@ describe('BggEnrichmentService Property Tests', () => {
         name: 'Test Game',
         description: 'Text <iframe src="evil.com"></iframe> more text',
       };
-      const html = createValidHtml(item);
-      const result = service.extractEnrichmentData(html);
+            const result = service.reextractFromRawPreload(item);
       
       expect(result.description).not.toMatch(/<iframe/i);
     });
@@ -237,8 +183,7 @@ describe('BggEnrichmentService Property Tests', () => {
         name: 'Test Game',
         description: '<p>Paragraph</p><b>Bold</b><i>Italic</i><br/>',
       };
-      const html = createValidHtml(item);
-      const result = service.extractEnrichmentData(html);
+            const result = service.reextractFromRawPreload(item);
       
       // Safe tags should be preserved
       expect(result.description).toContain('<p>');

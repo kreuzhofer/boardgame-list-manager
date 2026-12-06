@@ -90,7 +90,7 @@ export function GameRow({
     setListsExpanded(!listsExpanded);
   };
 
-  const handleUploadThumbnail = useCallback((_gameId: string) => {
+  const handleUploadThumbnail = useCallback(() => {
     setUploadModalOpen(true);
   }, []);
 

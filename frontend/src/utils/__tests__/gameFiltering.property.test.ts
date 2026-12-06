@@ -20,7 +20,6 @@ import {
   getMatchingGamesWithBringers,
   countMatchingGames,
 } from '../gameFiltering';
-import { normalizeName } from '../nameNormalization';
 import { fuzzyMatch } from '../fuzzyMatch';
 import type { Game } from '../../types';
 

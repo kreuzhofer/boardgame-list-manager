@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { BggAttribution } from '../components/BggAttribution';
 import { useEvent } from '../contexts/EventContext';
 
 const BMC_URL = 'https://www.buymeacoffee.com/kreuzhofer';
@@ -146,6 +147,7 @@ export function EventWelcomePage() {
               Spende eine Kaffeekasse
             </a>
           </span>
+          <BggAttribution linkHoverClassName="hover:text-ink-soft" />
           <nav className="flex items-center gap-4">
             <Link to="/impressum" className="hover:text-ink-soft transition-colors">
               Impressum

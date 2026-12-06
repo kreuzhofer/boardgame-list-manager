@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { BggAttribution } from '../components/BggAttribution';
 import { useAuth } from '../contexts/AuthContext';
 
 const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3006';
@@ -340,6 +341,7 @@ export function LandingPage() {
                 Daniel Kreuzhofer
               </a>
             </p>
+            <BggAttribution linkHoverClassName="hover:text-paper-hi" />
             <nav className="flex items-center gap-4">
               <Link to="/login" className="hover:text-paper-hi transition-colors">Anmelden</Link>
               <Link to="/register" className="hover:text-paper-hi transition-colors">Registrieren</Link>

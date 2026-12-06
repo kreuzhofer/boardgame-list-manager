@@ -1,5 +1,6 @@
 import { ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { BggAttribution } from './BggAttribution';
 import { useAuth } from '../contexts/AuthContext';
 
 interface AccountLayoutProps {
@@ -104,6 +105,7 @@ export function AccountLayout({ children }: AccountLayoutProps) {
               Daniel Kreuzhofer
             </a>
           </p>
+          <BggAttribution />
           <nav className="flex items-center gap-4">
             <Link to="/impressum" className="hover:text-ink transition-colors">Impressum</Link>
             <Link to="/datenschutz" className="hover:text-ink transition-colors">Datenschutz</Link>

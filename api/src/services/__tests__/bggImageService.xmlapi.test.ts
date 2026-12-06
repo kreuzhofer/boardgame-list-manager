@@ -190,4 +190,67 @@ describe('BggImageService (XML API)', () => {
     expect(service.hasNoImageMarker(42)).toBe(false);
     expect(fs.readdirSync(tempDir)).toEqual([]);
   });
+
+  describe('no-image marker expiry (24 h)', () => {
+    const MINUTE_MS = 60 * 1000;
+    const DAY_MS = 24 * 60 * MINUTE_MS;
+
+    function writeMarker(bggId: number, ageMs: number) {
+      const marker = path.join(tempDir, `${bggId}-noimage`);
+      fs.writeFileSync(marker, '');
+      const writtenAt = new Date(Date.now() - ageMs);
+      fs.utimesSync(marker, writtenAt, writtenAt);
+    }
+
+    it('does not look the image up again while the marker is younger than 24 h', async () => {
+      writeMarker(42, DAY_MS - MINUTE_MS);
+      const service = makeService();
+
+      expect(await service.getImage(42, 'micro')).toBeNull();
+      expect(fetchThings).not.toHaveBeenCalled();
+    });
+
+    it('fetches the image once the marker is older than 24 h', async () => {
+      writeMarker(42, DAY_MS + MINUTE_MS);
+      const service = makeService();
+
+      expect(await service.getImage(42, 'micro')).toBe(path.join(tempDir, '42-micro.jpg'));
+    });
+
+    it('starts a new 24 h period when BGG still has no image', async () => {
+      writeMarker(42, DAY_MS + MINUTE_MS);
+      fetchThings.mockImplementation(async (ids) => okResult(ids, (id) => xmlItem(id, {})));
+      const service = makeService();
+
+      expect(await service.getImage(42, 'micro')).toBeNull();
+      expect(await service.getImage(42, 'micro')).toBeNull();
+      expect(fetchThings).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('clearNoImageMarkers', () => {
+    it('deletes all no-image markers, returns their count and keeps every other file', () => {
+      const kept = ['42-micro.jpg', '42-square200.jpg', 'notes-noimage', '7-noimage.bak'];
+      for (const name of ['7-noimage', '1234-noimage', ...kept]) {
+        fs.writeFileSync(path.join(tempDir, name), '');
+      }
+
+      expect(makeService().clearNoImageMarkers()).toBe(2);
+      expect(fs.readdirSync(tempDir).sort()).toEqual([...kept].sort());
+    });
+
+    it('returns 0 when there are no markers', () => {
+      expect(makeService().clearNoImageMarkers()).toBe(0);
+    });
+
+    it('lets the next request fetch the image again', async () => {
+      fs.writeFileSync(path.join(tempDir, '42-noimage'), '');
+      const service = makeService();
+      expect(await service.getImage(42, 'micro')).toBeNull();
+
+      service.clearNoImageMarkers();
+
+      expect(await service.getImage(42, 'micro')).toBe(path.join(tempDir, '42-micro.jpg'));
+    });
+  });
 });

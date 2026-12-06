@@ -52,6 +52,7 @@ export function AdminPage() {
   // pending. `onlyReferenced` cuts the target to games used in events.
   const [enrichForce, setEnrichForce] = useState(false);
   const [enrichOnlyReferenced, setEnrichOnlyReferenced] = useState(false);
+  const [isClearingMarkers, setIsClearingMarkers] = useState(false);
 
   const isAdmin = account?.role === 'admin';
 
@@ -140,6 +141,23 @@ export function AdminPage() {
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Ein Fehler ist aufgetreten.';
       alert(`Fehler: ${message}`);
+    }
+  };
+
+  const handleClearImageMarkers = async () => {
+    setIsClearingMarkers(true);
+    try {
+      const { cleared } = await bggApi.clearImageMarkers();
+      showToast(
+        cleared === 0
+          ? 'Keine Markierungen vorhanden.'
+          : `${cleared.toLocaleString()} ${cleared === 1 ? 'Markierung' : 'Markierungen'} gelöscht.`,
+      );
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Ein Fehler ist aufgetreten.';
+      showToast(`Fehler: ${message}`);
+    } finally {
+      setIsClearingMarkers(false);
     }
   };
 
@@ -510,6 +528,22 @@ export function AdminPage() {
               </div>
             </div>
           )}
+        </div>
+
+        <hr className="border-rule" />
+
+        {/* Thumbnail Section */}
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            onClick={handleClearImageMarkers}
+            disabled={isClearingMarkers}
+            className="wg-btn-soft wg-btn-sm disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Fehlende Vorschaubilder zurücksetzen
+          </button>
+          <span className="text-xs text-ink-mute">
+            Löscht die „Kein Bild“-Markierungen, damit diese Bilder beim nächsten Aufruf neu geladen werden. Vorhandene Bilder bleiben erhalten.
+          </span>
         </div>
       </div>
 

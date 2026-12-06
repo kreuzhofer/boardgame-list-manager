@@ -181,6 +181,28 @@ router.get('/image/:bggId/:size', async (req: Request, res: Response) => {
 });
 
 /**
+ * DELETE /api/bgg/image-markers
+ * Delete all "no image" markers so those thumbnails are looked up again.
+ *
+ * Response: { cleared: number }
+ */
+router.delete('/image-markers', requireAuth, requireAdmin, async (_req: Request, res: Response) => {
+  try {
+    const cleared = bggImageService.clearNoImageMarkers();
+    console.log(`[BggImageService] Cleared ${cleared} no-image markers`);
+    return res.json({ cleared });
+  } catch (error) {
+    console.error('Error clearing no-image markers:', error);
+    return res.status(500).json({
+      error: {
+        code: 'INTERNAL_ERROR',
+        message: 'Markierungen konnten nicht gelöscht werden.',
+      },
+    });
+  }
+});
+
+/**
  * POST /api/bgg/import
  * Start CSV import process.
  * 

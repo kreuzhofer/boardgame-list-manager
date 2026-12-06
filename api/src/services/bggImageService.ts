@@ -31,6 +31,9 @@ export type ImageSize = 'micro' | 'square200';
 /** Square edge length in px of each cached size (BGG's former micro / square200 crops). */
 const IMAGE_DIMENSIONS: Record<ImageSize, number> = { micro: 64, square200: 200 };
 
+/** How long a no-image marker suppresses new lookups, counted from its mtime. */
+const NO_IMAGE_MARKER_TTL_MS = 24 * 60 * 60 * 1000;
+
 /**
  * Pick the download URL from an XML item: the full image (best quality for
  * the 200x200 crop), else the small thumbnail (fit-in 200x150). Null when
@@ -132,12 +135,13 @@ class BggImageService {
   }
 
   /**
-   * Check if a no-image marker exists for a BGG game
+   * Check if a no-image marker younger than 24 h exists for a BGG game
    * Requirement 9.5: Check marker file to avoid repeated fetch attempts
    */
   hasNoImageMarker(bggId: number): boolean {
     this.ensureInitialized();
-    return fs.existsSync(this.getNoImageMarkerPath(bggId));
+    const marker = fs.statSync(this.getNoImageMarkerPath(bggId), { throwIfNoEntry: false });
+    return marker !== undefined && Date.now() - marker.mtimeMs < NO_IMAGE_MARKER_TTL_MS;
   }
 
   /**

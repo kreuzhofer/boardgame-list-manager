@@ -1,4 +1,4 @@
-FROM node:18-slim
+FROM node:24-slim
 
 # Install Chromium and required system dependencies
 RUN apt-get update && apt-get install -y \

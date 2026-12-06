@@ -45,32 +45,14 @@ function DonateCard() {
         Laufen.
       </p>
 
-      <div className="mt-3.5 flex gap-2">
-        <a
-          href={href}
-          target="_blank"
-          rel="noreferrer"
-          className="bg-butter text-plum-deep font-bold text-sm px-4 py-2 rounded-lg hover:bg-butter-hi"
-        >
-          3 &euro;
-        </a>
-        <a
-          href={href}
-          target="_blank"
-          rel="noreferrer"
-          className="bg-butter text-plum-deep font-bold text-sm px-4 py-2 rounded-lg hover:bg-butter-hi"
-        >
-          5 &euro;
-        </a>
-        <a
-          href={href}
-          target="_blank"
-          rel="noreferrer"
-          className="bg-butter text-plum-deep font-bold text-sm px-4 py-2 rounded-lg hover:bg-butter-hi"
-        >
-          10 &euro;
-        </a>
-      </div>
+      <a
+        href={href}
+        target="_blank"
+        rel="noreferrer"
+        className="wg-btn-donate w-full mt-3.5"
+      >
+        Einen Kaffee spendieren
+      </a>
     </div>
   );
 }

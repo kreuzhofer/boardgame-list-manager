@@ -27,12 +27,37 @@ describe('LandingPage', () => {
   });
 
   it('states the current size of the BGG catalogue', () => {
-    expect(screen.getByText(/über 180\.000 Einträgen/)).toBeInTheDocument();
+    expect(screen.getByText(/über 180\.000 Spiele/i)).toBeInTheDocument();
   });
 
   it('uses "Spieleabend" consistently', () => {
     expect(
       screen.getByRole('heading', { name: 'Bereit für den nächsten Spieleabend?' })
     ).toBeInTheDocument();
+  });
+
+  it('shows the app itself: search results, statistics and the print list', () => {
+    expect(screen.getByText('Von BoardGameGeek')).toBeInTheDocument();
+    expect(screen.getByText('Cascadia Junior')).toBeInTheDocument();
+    expect(screen.getByText('Beliebteste Spiele')).toBeInTheDocument();
+    expect(screen.getByText('Mitgebrachte Spiele')).toBeInTheDocument();
+  });
+
+  it('keeps look-only app snippets out of the tab order and describes them', () => {
+    const snippet = screen.getByText('Cascadia Junior').closest('[inert]');
+    expect(snippet).not.toBeNull();
+    expect(snippet!.closest('figure')!.querySelector('figcaption')).toHaveTextContent(/Suche/);
+  });
+
+  it('uses no emoji as icons', () => {
+    expect(document.body.textContent).not.toMatch(/\p{Emoji_Presentation}/u);
+  });
+
+  it('offers one donation button without a fixed amount', () => {
+    expect(screen.getByRole('link', { name: 'Einen Kaffee spendieren' })).toHaveAttribute(
+      'href',
+      'https://www.buymeacoffee.com/kreuzhofer'
+    );
+    expect(document.body.textContent).not.toContain('€');
   });
 });

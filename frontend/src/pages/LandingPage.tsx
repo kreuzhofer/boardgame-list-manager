@@ -1,6 +1,10 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { BggAttribution } from '../components/BggAttribution';
+import { ListShowcase } from '../components/landing/ListShowcase';
+import { LiveShowcase } from '../components/landing/LiveShowcase';
+import { OverviewShowcase } from '../components/landing/OverviewShowcase';
+import { SearchShowcase } from '../components/landing/SearchShowcase';
 import { useAuth } from '../contexts/AuthContext';
 
 const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3006';
@@ -71,7 +75,7 @@ export function LandingPage() {
       </header>
 
       {/* ── Hero ────────────────────────────────────────────────── */}
-      <section className="container mx-auto px-4 pt-12 pb-16 sm:pt-20 sm:pb-24 lg:grid lg:grid-cols-[1.1fr_1fr] lg:gap-12 lg:items-center">
+      <section className="container mx-auto px-4 pt-10 pb-14 sm:pt-16 sm:pb-20 lg:grid lg:grid-cols-[1.1fr_1fr] lg:gap-12 lg:items-center">
         {/* Left column */}
         <div>
           <p className="wg-label text-plum">
@@ -141,7 +145,7 @@ export function LandingPage() {
               {[
                 { name: 'Ark Nova', bggId: 342942, players: '1–4', time: '90 Min', year: '2021', rating: '8.5', status: 'verfuegbar' as const, bringer: 'LM' },
                 { name: 'Brass: Birmingham', bggId: 224517, players: '2–4', time: '120 Min', year: '2018', rating: '8.6', status: 'wunsch' as const, bringer: null },
-                { name: 'Cascadia', bggId: 295947, players: '1–4', time: '45 Min', year: '2021', rating: '8.1', status: 'verfuegbar' as const, bringer: 'TS' },
+                { name: 'Cascadia', bggId: 295947, players: '1–4', time: '45 Min', year: '2021', rating: '7.9', status: 'verfuegbar' as const, bringer: 'TS' },
               ].map((game, i) => (
                 <div key={game.name} className={`flex items-center gap-3 py-3 ${i > 0 ? 'border-t border-rule-soft' : ''}`}>
                   {/* Thumbnail */}
@@ -179,91 +183,34 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* ── Feature row ─────────────────────────────────────────── */}
-      <section id="features" className="bg-paper py-16 sm:py-24">
-        <div className="container mx-auto px-4 max-w-5xl">
-          <div className="grid md:grid-cols-3 gap-6">
-            {[
-              {
-                num: '01',
-                title: 'Eine Liste, alle dabei',
-                body: 'Teilnehmer \u00f6ffnen den Treff per Link und Kennwort. Kein Konto, kein Aufwand.',
-              },
-              {
-                num: '02',
-                title: 'BGG-Katalog inklusive',
-                body: 'Spiele werden in der Liste oder bei BoardGameGeek gefunden \u2014 mit Cover und Bewertung.',
-              },
-              {
-                num: '03',
-                title: 'Bringen oder W\u00fcnschen',
-                body: 'Markiere, was du mitbringst, oder lass die Gruppe wissen, was du gern spielen w\u00fcrdest.',
-              },
-            ].map((card) => (
-              <div key={card.num} className="bg-paper-hi border border-rule rounded-xl p-7">
-                <span className="font-mono text-[11px] tracking-widest text-plum font-bold">{card.num}</span>
-                <h3 className="font-display text-[22px] text-plum-deep mt-3">{card.title}</h3>
-                <p className="text-sm text-ink-soft mt-2.5 leading-relaxed">{card.body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* ── The app itself, with sample data ────────────────────── */}
+      <SearchShowcase />
+      <ListShowcase />
+      <LiveShowcase />
+      <OverviewShowcase />
 
       {/* ── Use cases ───────────────────────────────────────────── */}
-      <section className="bg-paper-lo py-16 sm:py-24">
-        <div className="container mx-auto px-4 max-w-5xl">
-          <h2 className="font-display text-3xl text-plum-deep text-center mb-12">
-            So passt das zu dir.
-          </h2>
-          <div className="grid md:grid-cols-2 gap-8">
-            <div className="bg-paper-hi border-[1.5px] border-rule rounded-2xl p-8">
-              <p className="text-ink-soft text-sm">Privat &amp; famili&auml;r</p>
-              <h3 className="font-display text-xl text-plum-deep mt-1.5">Private Spieleabende</h3>
-              <p className="text-ink-soft mt-3 leading-relaxed">
-                Du l&auml;dst Freunde zum Spieleabend ein und willst wissen, wer welche Spiele mitbringt? Erstelle einen Treff, teile den Link in der Gruppe und alle tragen ihre Spiele ein. Kein Hin-und-her-Schreiben mehr.
-              </p>
-            </div>
-            <div className="bg-paper-hi border-[1.5px] border-rule rounded-2xl p-8">
-              <p className="text-ink-soft text-sm">Verein &amp; Community</p>
-              <h3 className="font-display text-xl text-plum-deep mt-1.5">Brettspiel-Veranstaltungen</h3>
-              <p className="text-ink-soft mt-3 leading-relaxed">
-                Du organisierst ein Brettspiel-Treffen f&uuml;r einen Verein oder eine Community? Verwalte mehrere Treffs, behalte den &Uuml;berblick &uuml;ber Teilnehmer und Spiele und nutze die Statistiken f&uuml;r die Planung.
-              </p>
-            </div>
+      <section className="bg-paper pt-14 sm:pt-20">
+        <div className="container mx-auto px-4 max-w-5xl grid gap-8 md:grid-cols-2 md:gap-16">
+          <div>
+            <h2 className="font-display text-2xl text-plum-deep">F&uuml;r den Abend zu Hause</h2>
+            <p className="mt-3 text-ink-soft leading-relaxed">
+              Treff erstellen, Link in die Gruppe schicken, fertig. Deine G&auml;ste brauchen nur
+              das Kennwort und kein Konto.
+            </p>
           </div>
-        </div>
-      </section>
-
-      {/* ── Detailed features ───────────────────────────────────── */}
-      <section className="bg-plum-50 py-16 sm:py-24">
-        <div className="container mx-auto px-4 max-w-5xl">
-          <h2 className="font-display text-3xl text-plum-deep text-center mb-12">
-            Funktionen, die euch den Abend retten.
-          </h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[
-              { icon: '\uD83C\uDFB2', title: 'BoardGameGeek-Integration', body: 'Spiele direkt aus der BGG-Datenbank mit \u00fcber 180.000 Eintr\u00e4gen suchen und hinzuf\u00fcgen.' },
-              { icon: '\u26A1', title: 'Echtzeit-Updates', body: 'Alle \u00c4nderungen werden sofort bei allen Teilnehmern angezeigt \u2014 ohne Reload.' },
-              { icon: '\uD83D\uDE4B', title: 'Spieler & Bringer', body: 'Teilnehmer melden Interesse an und sagen zu, Spiele mitzubringen.' },
-              { icon: '\uD83D\uDCCA', title: 'Statistiken', body: '\u00dcbersicht \u00fcber Teilnehmer, Spiele, beliebteste Titel und Aktivit\u00e4tsverlauf.' },
-              { icon: '\uD83D\uDDA8\uFE0F', title: 'Druckansicht', body: 'Spieleliste als kompakte Druckansicht f\u00fcr den Spieleabend.' },
-              { icon: '\uD83D\uDCC5', title: 'Mehrere Treffs', body: 'Erstelle und verwalte mehrere Treffs mit eigenem Link und Kennwort.' },
-            ].map((f) => (
-              <div key={f.title} className="bg-paper-hi border border-rule rounded-xl p-5">
-                <div className="flex items-center gap-3">
-                  <span className="text-2xl" aria-hidden="true">{f.icon}</span>
-                  <h3 className="font-display text-lg text-plum-deep">{f.title}</h3>
-                </div>
-                <p className="text-sm text-ink-soft mt-2">{f.body}</p>
-              </div>
-            ))}
+          <div>
+            <h2 className="font-display text-2xl text-plum-deep">F&uuml;r Verein und Community</h2>
+            <p className="mt-3 text-ink-soft leading-relaxed">
+              Mehrere Treffs laufen nebeneinander, jeder mit eigenem Link und Kennwort. Auch mit
+              vielen G&auml;sten beh&auml;ltst du den &Uuml;berblick.
+            </p>
           </div>
         </div>
       </section>
 
       {/* ── Kaffeekassenprinzip ──────────────────────────────────── */}
-      <section className="bg-paper py-16 sm:py-24">
+      <section className="bg-paper py-14 sm:py-20">
         <div className="container mx-auto px-4">
           <div className="bg-paper-hi border-l-4 border-butter rounded-2xl p-6 sm:p-9 max-w-5xl mx-auto bg-gradient-to-br from-butter-50 to-transparent">
             <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-8 items-center">
@@ -276,32 +223,14 @@ export function LandingPage() {
                   Brettspieltreff ist und bleibt kostenlos. Wer mag, wirft etwas in die digitale Kaffeekasse &mdash; das h&auml;lt Server, Domain und Entwickler bei Laune.
                 </p>
               </div>
-              <div className="flex flex-wrap gap-2">
-                <a
-                  href={bmcBase}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="wg-btn-donate px-5 text-base"
-                >
-                  3&nbsp;&euro;
-                </a>
-                <a
-                  href={bmcBase}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="wg-btn-donate px-5 text-base"
-                >
-                  5&nbsp;&euro;
-                </a>
-                <a
-                  href={bmcBase}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="wg-btn-donate px-5 text-base"
-                >
-                  10&nbsp;&euro;
-                </a>
-              </div>
+              <a
+                href={bmcBase}
+                target="_blank"
+                rel="noreferrer"
+                className="wg-btn-donate h-12 px-6 text-base sm:justify-self-start"
+              >
+                Einen Kaffee spendieren
+              </a>
             </div>
           </div>
         </div>
@@ -309,7 +238,7 @@ export function LandingPage() {
 
       {/* ── Final CTA ───────────────────────────────────────────── */}
       {!isAuthenticated && (
-        <section className="bg-ink py-16 sm:py-24">
+        <section className="bg-ink py-14 sm:py-20">
           <div className="container mx-auto px-4 max-w-3xl text-center">
             <h2 className="font-display text-3xl text-paper-hi">
               Bereit f&uuml;r den n&auml;chsten Spieleabend?

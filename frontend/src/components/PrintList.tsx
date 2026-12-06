@@ -21,6 +21,8 @@ export interface PrintListProps {
   games: Game[];
   /** Filter mode for which games to include */
   mode?: PrintFilterMode;
+  /** Element for the name; `p` where the surrounding page has its own h1 */
+  titleAs?: 'h1' | 'p';
 }
 
 /**
@@ -81,7 +83,7 @@ export function filterGamesForPrint(
  * - 7.3: Format suitable for table labels (participant name prominently displayed)
  * - 7.4: Print-friendly CSS (no unnecessary colors, good contrast)
  */
-export function PrintList({ participantName, participantId, games, mode = 'bringing' }: PrintListProps) {
+export function PrintList({ participantName, participantId, games, mode = 'bringing', titleAs: Title = 'h1' }: PrintListProps) {
   const participantGames = filterGamesForPrint(games, participantId, mode);
   const modeSubtitle = mode === 'bringing'
     ? 'Mitgebrachte Spiele'
@@ -158,9 +160,9 @@ export function PrintList({ participantName, participantId, games, mode = 'bring
 
       {/* Header with participant name - prominently displayed for table labels (Requirement 7.3) */}
       <div className="print-header text-center mb-6 pb-4 border-b-2 border-gray-800">
-        <h1 className="text-3xl font-bold text-gray-900">
+        <Title className="text-3xl font-bold text-gray-900">
           {participantName}
-        </h1>
+        </Title>
         <p className="text-lg text-gray-600 mt-2">
           {modeSubtitle}
         </p>

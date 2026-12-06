@@ -65,8 +65,9 @@ export function GameActions({
   // The `!p-0` override is load-bearing: `wg-btn-toggle` extends `wg-btn`
   // which applies `px-4` (16 px each side). Without this, the inherited
   // padding squeezes the 28 px icon down to ~12 px of available width.
+  // `!gap-0` likewise: the inherited gap pushes the active check mark out.
   const baseButtonClasses = isMobile
-    ? 'w-[44px] h-[44px] !p-0 text-sm font-medium rounded-lg flex items-center justify-center active:scale-95 transition-all'
+    ? 'w-[44px] h-[44px] !p-0 !gap-0 text-sm font-medium rounded-lg flex items-center justify-center active:scale-95 transition-all'
     : 'px-3 py-1.5 text-xs font-medium rounded-md min-w-[6.5rem] whitespace-nowrap transition-colors';
 
   // Bringer button text (desktop only)

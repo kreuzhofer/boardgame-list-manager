@@ -152,7 +152,7 @@ interface ToastItemProps {
 /**
  * ToastItem - Individual toast notification
  */
-function ToastItem({ toast, isExiting, onDismiss }: ToastItemProps) {
+export function ToastItem({ toast, isExiting, onDismiss }: ToastItemProps) {
   const animationClass = isExiting ? 'animate-fade-out-up' : 'animate-slide-in-right';
   
   return (

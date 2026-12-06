@@ -89,10 +89,10 @@ export function PrintList({ participantName, participantId, games, mode = 'bring
       ? 'Spiele, bei denen ich mitspiele'
       : 'Mitgebrachte und Mitspiel-Spiele';
   const emptyMessage = mode === 'bringing'
-    ? 'Sie bringen keine Spiele mit.'
+    ? 'Du bringst keine Spiele mit.'
     : mode === 'playing'
-      ? 'Sie spielen derzeit bei keinen Spielen mit.'
-      : 'Sie bringen keine Spiele mit und spielen bei keinen Spielen mit.';
+      ? 'Du spielst derzeit bei keinen Spielen mit.'
+      : 'Du bringst keine Spiele mit und spielst bei keinen Spielen mit.';
 
   return (
     <div className="print-list">

@@ -72,7 +72,7 @@ export function EventProvider({ slug, children }: EventProviderProps) {
         }
       } catch {
         if (!cancelled) {
-          setError('Event nicht gefunden.');
+          setError('Treff nicht gefunden.');
           setEvent(null);
         }
       } finally {

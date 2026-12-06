@@ -112,7 +112,7 @@ export function PrintPage({ participant }: PrintPageProps) {
         </div>
         <div className="bg-butter-50 border border-butter rounded-lg p-4">
           <p className="text-butter-deep text-sm">
-            Bitte wählen Sie zuerst einen Teilnehmer aus, um die Druckansicht zu nutzen.
+            Bitte wähle zuerst einen Teilnehmer aus, um die Druckansicht zu nutzen.
           </p>
         </div>
       </div>

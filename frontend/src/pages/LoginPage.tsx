@@ -4,6 +4,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { authApi } from '../api/client';
 import { AuthLayout } from '../components/AuthLayout';
 import { AuthEmailField, AuthPasswordField } from '../components/AuthInputs';
+import { accountHomePath } from '../utils/accountHome';
 
 export function LoginPage() {
   const [email, setEmail] = useState('');
@@ -13,7 +14,7 @@ export function LoginPage() {
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [magicLinkSending, setMagicLinkSending] = useState(false);
   const [magicLinkSentTo, setMagicLinkSentTo] = useState<string | null>(null);
-  const { login, isAuthenticated, isLoading, error, clearError } = useAuth();
+  const { login, account, isLoading, error, clearError } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -30,12 +31,12 @@ export function LoginPage() {
     }
   }, [location]);
 
-  // Redirect if already authenticated
+  // Redirect once signed in: after password login or with an existing session
   useEffect(() => {
-    if (isAuthenticated) {
-      navigate('/');
+    if (account) {
+      navigate(accountHomePath(account.role));
     }
-  }, [isAuthenticated, navigate]);
+  }, [account, navigate]);
 
   // Clear errors when component unmounts
   useEffect(() => {
@@ -76,7 +77,6 @@ export function LoginPage() {
 
     try {
       await login(email, password);
-      navigate('/');
     } catch {
       // Error is handled by AuthContext
     }
@@ -119,7 +119,7 @@ export function LoginPage() {
           label="E-Mail"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="ihre@email.de"
+          placeholder="deine@email.de"
           autoComplete="email"
           disabled={magicLinkSending || isLoading}
         />
@@ -148,12 +148,12 @@ export function LoginPage() {
       </form>
 
       {/* Disclosure: password login as a low-emphasis alternative */}
-      <div className="mt-6 text-center">
+      <div className="mt-3 text-center">
         {!showPasswordLogin ? (
           <button
             type="button"
             onClick={() => setShowPasswordLogin(true)}
-            className="text-sm text-plum hover:text-plum-deep underline underline-offset-2"
+            className="min-h-11 px-2 text-sm text-plum hover:text-plum-deep underline underline-offset-2"
           >
             Lieber mit Passwort anmelden
           </button>
@@ -164,7 +164,7 @@ export function LoginPage() {
               setShowPasswordLogin(false);
               setPassword('');
             }}
-            className="text-sm text-ink-mute hover:text-ink-soft underline underline-offset-2"
+            className="min-h-11 px-2 text-sm text-ink-soft hover:text-ink underline underline-offset-2"
           >
             Passwort-Anmeldung ausblenden
           </button>
@@ -192,9 +192,9 @@ export function LoginPage() {
         </form>
       )}
 
-      <div className="mt-7 text-center text-sm text-ink-soft">
+      <div className="mt-3 text-center text-sm text-ink-soft">
         Noch kein Konto?{' '}
-        <Link to="/register" className="text-plum hover:text-plum-deep font-bold">
+        <Link to="/register" className="inline-flex items-center min-h-11 text-plum hover:text-plum-deep font-bold">
           Jetzt erstellen
         </Link>
       </div>

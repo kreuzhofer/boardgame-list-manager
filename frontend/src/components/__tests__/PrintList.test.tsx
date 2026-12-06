@@ -125,7 +125,7 @@ describe('PrintList Component', () => {
   it('shows message when participant has no games to bring', () => {
     render(<PrintList participantName="Test User" participantId={testParticipantId} games={[]} />);
     
-    expect(screen.getByText('Sie bringen keine Spiele mit.')).toBeInTheDocument();
+    expect(screen.getByText('Du bringst keine Spiele mit.')).toBeInTheDocument();
   });
 
   it('displays games count', () => {

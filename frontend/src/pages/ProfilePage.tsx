@@ -201,7 +201,7 @@ export function ProfilePage() {
       await accountsApi.deactivate(deactivatePassword);
       logout();
       navigate('/login', { 
-        state: { message: 'Ihr Konto wurde deaktiviert.' } 
+        state: { message: 'Dein Konto wurde deaktiviert.' } 
       });
     } catch (err) {
       if (err instanceof ApiError) {
@@ -544,8 +544,8 @@ export function ProfilePage() {
         <div className="bg-paper-hi rounded-lg shadow-raised p-6">
           <h2 className="text-xl font-bold text-blush-deep mb-4">Konto deaktivieren</h2>
           <p className="text-ink-soft mb-4">
-            Wenn Sie Ihr Konto deaktivieren, können Sie sich nicht mehr anmelden. 
-            Ihre Daten bleiben erhalten und können von einem Administrator wiederhergestellt werden.
+            Wenn du dein Konto deaktivierst, kannst du dich nicht mehr anmelden. 
+            Deine Daten bleiben erhalten und können von einem Administrator wiederhergestellt werden.
           </p>
 
           {!showDeactivateConfirm ? (

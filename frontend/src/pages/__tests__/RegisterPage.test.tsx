@@ -187,6 +187,9 @@ describe('RegisterPage', () => {
     await waitFor(() => {
       expect(client.accountsApi.register).toHaveBeenCalledWith('new@example.com', 'password123');
     });
+    expect(mockNavigate).toHaveBeenCalledWith('/login', {
+      state: { message: 'Konto erfolgreich erstellt. Bitte melde dich an.' },
+    });
   });
 
   it('shows error message on failed registration', async () => {

@@ -33,7 +33,7 @@ router.post('/register', async (req: Request, res: Response) => {
 
     res.status(201).json({
       account,
-      message: 'Konto erfolgreich erstellt. Bitte melden Sie sich an.',
+      message: 'Konto erfolgreich erstellt. Bitte melde dich an.',
     });
   } catch (error) {
     if (error instanceof AccountError) {

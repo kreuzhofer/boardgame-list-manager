@@ -4,6 +4,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { authApi } from '../api/client';
 import { AuthLayout } from '../components/AuthLayout';
 import { AuthEmailField, AuthPasswordField } from '../components/AuthInputs';
+import { accountHomePath } from '../utils/accountHome';
 
 export function RegisterPage() {
   const [email, setEmail] = useState('');
@@ -13,7 +14,7 @@ export function RegisterPage() {
   const [magicLinkSending, setMagicLinkSending] = useState(false);
   const [magicLinkSentTo, setMagicLinkSentTo] = useState<string | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
-  const { register, isAuthenticated, isLoading, error, clearError } = useAuth();
+  const { register, account, isLoading, error, clearError } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -22,10 +23,10 @@ export function RegisterPage() {
 
   // Redirect if already authenticated
   useEffect(() => {
-    if (isAuthenticated) {
-      navigate('/');
+    if (account) {
+      navigate(accountHomePath(account.role));
     }
-  }, [isAuthenticated, navigate]);
+  }, [account, navigate]);
 
   // Clear errors when component unmounts
   useEffect(() => {
@@ -83,7 +84,7 @@ export function RegisterPage() {
     try {
       await register(email, password);
       navigate('/login', {
-        state: { message: 'Konto erfolgreich erstellt. Bitte melden Sie sich an.' },
+        state: { message: 'Konto erfolgreich erstellt. Bitte melde dich an.' },
       });
     } catch {
       // Error is handled by AuthContext
@@ -129,7 +130,7 @@ export function RegisterPage() {
           label="E-Mail"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="ihre@email.de"
+          placeholder="deine@email.de"
           autoComplete="email"
           disabled={magicLinkSending || isLoading}
         />
@@ -158,12 +159,12 @@ export function RegisterPage() {
       </form>
 
       {/* Disclosure: classic email + password registration */}
-      <div className="mt-6 text-center">
+      <div className="mt-3 text-center">
         {!showPasswordRegister ? (
           <button
             type="button"
             onClick={() => setShowPasswordRegister(true)}
-            className="text-sm text-plum hover:text-plum-deep underline underline-offset-2"
+            className="min-h-11 px-2 text-sm text-plum hover:text-plum-deep underline underline-offset-2"
           >
             Lieber Konto mit Passwort anlegen
           </button>
@@ -175,7 +176,7 @@ export function RegisterPage() {
               setPassword('');
               setConfirmPassword('');
             }}
-            className="text-sm text-ink-mute hover:text-ink-soft underline underline-offset-2"
+            className="min-h-11 px-2 text-sm text-ink-soft hover:text-ink underline underline-offset-2"
           >
             Passwort-Registrierung ausblenden
           </button>
@@ -230,9 +231,9 @@ export function RegisterPage() {
         </form>
       )}
 
-      <div className="mt-7 text-center text-sm text-ink-soft">
+      <div className="mt-3 text-center text-sm text-ink-soft">
         Schon ein Konto?{' '}
-        <Link to="/login" className="text-plum hover:text-plum-deep font-bold">
+        <Link to="/login" className="inline-flex items-center min-h-11 text-plum hover:text-plum-deep font-bold">
           Anmelden
         </Link>
       </div>

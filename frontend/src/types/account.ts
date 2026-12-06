@@ -1,7 +1,7 @@
 export interface Account {
   id: string;
   email: string;
-  role: 'account_owner' | 'admin';
+  role: 'account_owner' | 'admin' | 'player';
   status: 'active' | 'deactivated' | 'unverified';
   /** Phase 2: default per-event display name. Null = use email local-part. */
   displayName: string | null;

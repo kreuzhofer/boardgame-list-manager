@@ -52,7 +52,7 @@ function EventContent() {
     return (
       <div className="min-h-screen bg-gradient-to-br from-plum to-plum-deep flex items-center justify-center p-4">
         <div className="bg-paper-hi rounded-lg shadow-floating max-w-md w-full p-8 text-center">
-          <p className="text-ink-mute">Lade Event...</p>
+          <p className="text-ink-mute">Lade Treff…</p>
         </div>
       </div>
     );
@@ -62,9 +62,9 @@ function EventContent() {
     return (
       <div className="min-h-screen bg-gradient-to-br from-ink-mute to-ink-soft flex items-center justify-center p-4">
         <div className="bg-paper-hi rounded-lg shadow-floating max-w-md w-full p-8 text-center">
-          <h1 className="text-xl font-bold text-ink mb-2">Event nicht gefunden</h1>
+          <h1 className="text-xl font-bold text-ink mb-2">Treff nicht gefunden</h1>
           <p className="text-ink-soft">
-            Unter dieser Adresse gibt es kein Event.
+            Unter dieser Adresse gibt es keinen Treff.
           </p>
           <a href="/" className="text-plum hover:underline mt-4 inline-block">
             Zur Startseite

@@ -77,7 +77,7 @@ export function EventSettingsPage() {
       setError(null);
     } catch (err) {
       const apiError = err as ApiError;
-      setError(apiError.message || 'Event konnte nicht geladen werden.');
+      setError(apiError.message || 'Treff konnte nicht geladen werden.');
     } finally {
       setLoading(false);
     }
@@ -145,7 +145,7 @@ export function EventSettingsPage() {
     try {
       if (isEditMode) {
         if (!password) {
-          setError('Passwort ist erforderlich.');
+          setError('Kennwort ist erforderlich.');
           setSaving(false);
           return;
         }
@@ -164,10 +164,10 @@ export function EventSettingsPage() {
           fees: fees || null,
         };
         await eventsApi.update(id!, data);
-        setSuccess('Event erfolgreich aktualisiert.');
+        setSuccess('Treff erfolgreich aktualisiert.');
       } else {
         if (!password) {
-          setError('Passwort ist erforderlich.');
+          setError('Kennwort ist erforderlich.');
           setSaving(false);
           return;
         }
@@ -207,7 +207,7 @@ export function EventSettingsPage() {
   if (loading) {
     return (
       <div className="max-w-2xl mx-auto space-y-4">
-        <p className="text-sm text-ink-mute">Lade Event...</p>
+        <p className="text-sm text-ink-mute">Lade Treff…</p>
       </div>
     );
   }
@@ -224,7 +224,7 @@ export function EventSettingsPage() {
           &larr; Zurück
         </button>
         <h2 className="font-display text-3xl text-plum-deep">
-          {isEditMode ? 'Event bearbeiten' : 'Neues Event erstellen'}
+          {isEditMode ? 'Treff bearbeiten' : 'Neuen Treff erstellen'}
         </h2>
       </div>
 
@@ -286,7 +286,7 @@ export function EventSettingsPage() {
         {/* Password */}
         <div>
           <label htmlFor="event-password" className="block text-sm font-medium text-ink-soft mb-1">
-            Passwort {isEditMode ? '' : '*'}
+            Kennwort {isEditMode ? '' : '*'}
           </label>
           <input
             id="event-password"
@@ -295,7 +295,7 @@ export function EventSettingsPage() {
             onChange={(e) => setPassword(e.target.value)}
             required
             className="w-full border border-rule rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-plum focus:border-plum"
-            placeholder="Passwort für Teilnehmer"
+            placeholder="Kennwort für Teilnehmer"
           />
         </div>
 

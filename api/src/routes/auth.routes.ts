@@ -16,7 +16,7 @@ const participationService = new ParticipationService(prisma);
  * Request body: { password: string }
  * Response: 
  *   - 200 { success: true, token: "eyJ..." } if password matches
- *   - 401 { success: false, message: "Falsches Passwort" } if password is incorrect
+ *   - 401 { success: false, error: "INVALID_PASSWORD", message: "Falsches Passwort" } if password is incorrect
  *   - 400 { success: false, message: "Bitte Passwort eingeben." } if password is missing
  */
 router.post('/verify', async (req: Request, res: Response) => {
@@ -87,6 +87,7 @@ router.post('/verify', async (req: Request, res: Response) => {
 
   return res.status(401).json({
     success: false,
+    error: 'INVALID_PASSWORD',
     message: 'Falsches Passwort',
   });
 });

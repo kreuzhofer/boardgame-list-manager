@@ -15,7 +15,7 @@ interface AuthLayoutProps {
 }
 
 /**
- * Two-column shell shared by /login and /register:
+ * Two-column shell shared by /login, /register and the event password gate:
  *  - Desktop (lg+): left plum-deep marketing panel + right paper-hi form
  *  - Mobile: thin plum-deep top strip with logo + wordmark, no marketing copy,
  *    form fills the rest. Keeps the brand surface but doesn't overbloat.
@@ -28,13 +28,13 @@ export function AuthLayout({
   children,
 }: AuthLayoutProps) {
   return (
-    <div className="min-h-screen bg-paper grid lg:grid-cols-[1.1fr_1fr]">
+    <div className="min-h-screen bg-paper grid grid-rows-[auto_1fr] lg:grid-rows-none lg:grid-cols-[1.1fr_1fr] pt-[var(--admin-bar-h,0px)]">
       {/* ── Left panel ──────────────────────────────────────────────── */}
-      <aside className="bg-plum-deep text-paper-hi flex flex-col justify-between p-5 lg:p-14 lg:min-h-screen">
+      <aside className="bg-plum-deep text-paper-hi flex flex-col justify-between px-5 py-1.5 lg:p-14 lg:min-h-screen">
         {/* Wordmark — same lockup as the app header */}
         <Link
           to="/"
-          className="flex items-center gap-2 sm:gap-3 hover:opacity-90 transition-opacity flex-shrink-0"
+          className="self-start min-h-11 flex items-center gap-2 sm:gap-3 hover:opacity-90 transition-opacity flex-shrink-0"
           aria-label="Brettspieltreff – Startseite"
         >
           <img
@@ -65,7 +65,7 @@ export function AuthLayout({
       </aside>
 
       {/* ── Right panel: form ───────────────────────────────────────── */}
-      <main className="flex items-center justify-center p-5 sm:p-10 lg:p-14">
+      <main className="min-w-0 flex items-start lg:items-center justify-center px-5 py-10 sm:p-16 lg:p-14">
         <div className="w-full max-w-md">{children}</div>
       </main>
     </div>

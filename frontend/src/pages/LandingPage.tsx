@@ -24,15 +24,15 @@ export function LandingPage() {
   return (
     <div className="min-h-screen bg-paper font-sans text-ink">
       {/* ── Header ──────────────────────────────────────────────── */}
-      <header className="container mx-auto px-4 py-5 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-2.5">
+      <header className="container mx-auto px-4 py-3 sm:py-4 flex items-center justify-between gap-3">
+        <Link to="/" className="flex items-center gap-2 sm:gap-2.5 min-h-11">
           <img
             src="/favicon.svg"
             alt=""
             aria-hidden="true"
             className="w-9 h-9"
           />
-          <span className="font-display text-[22px] text-plum-deep">
+          <span className="font-display text-lg sm:text-[22px] text-plum-deep">
             Brettspieltreff
           </span>
         </Link>
@@ -41,7 +41,7 @@ export function LandingPage() {
           {isAuthenticated && account ? (
             <Link
               to="/events"
-              className="text-sm px-4 py-2 rounded-lg bg-plum text-white font-bold hover:bg-plum-deep transition-colors"
+              className="wg-btn-primary"
             >
               Meine Events
             </Link>
@@ -49,15 +49,16 @@ export function LandingPage() {
             <>
               <Link
                 to="/login"
-                className="text-sm px-4 py-2 rounded-lg border border-ink/15 text-ink hover:bg-ink/5 transition-colors"
+                className="wg-btn-secondary"
               >
                 Anmelden
               </Link>
+              {/* Phones have no room next to the wordmark; the donate section covers them. */}
               <a
                 href={bmcBase}
                 target="_blank"
                 rel="noreferrer"
-                className="text-sm px-4 py-2 rounded-lg bg-butter text-plum-deep font-bold hover:bg-butter-hi transition-colors flex items-center gap-1.5"
+                className="wg-btn-donate hidden sm:inline-flex"
               >
                 <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                   <path d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" />
@@ -91,14 +92,14 @@ export function LandingPage() {
             {isAuthenticated && account ? (
               <Link
                 to="/events"
-                className="inline-flex items-center gap-2 text-base px-6 py-3 rounded-lg bg-plum text-white font-bold hover:bg-plum-deep transition-colors shadow-press-plum"
+                className="wg-btn-primary h-12 px-6 text-base"
               >
                 Meine Events
               </Link>
             ) : (
               <Link
                 to="/register"
-                className="inline-flex items-center gap-2 text-base px-6 py-3 rounded-lg bg-plum text-white font-bold hover:bg-plum-deep transition-colors shadow-press-plum"
+                className="wg-btn-primary h-12 px-6 text-base"
               >
                 <svg className="w-5 h-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                   <path fillRule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clipRule="evenodd" />
@@ -108,22 +109,22 @@ export function LandingPage() {
             )}
             <button
               onClick={() => smoothScrollTo('features')}
-              className="text-base px-6 py-3 rounded-lg border border-rule text-ink-soft hover:bg-paper-lo transition-colors cursor-pointer"
+              className="wg-btn-toggle h-12 px-6 text-base"
             >
-              Demo ansehen
+              So funktioniert&rsquo;s
             </button>
           </div>
 
-          <p className="mt-4 text-xs text-ink-mute">
+          <p className="mt-4 text-xs text-ink-soft">
             Kein Konto n&ouml;tig f&uuml;r Teilnehmer &middot; Organisatoren melden sich kostenlos an
           </p>
         </div>
 
         {/* Right column — tilted card mock */}
-        <div className="hidden lg:block">
+        <div className="mt-16 max-w-xl lg:mt-0 lg:max-w-none">
           <div className="relative -rotate-[1.5deg]">
             {/* Butter sticker */}
-            <span className="absolute top-[-16px] right-[-16px] rotate-[8deg] bg-butter text-plum-deep font-display text-[16px] font-semibold rounded-full py-2.5 px-4 shadow z-10">
+            <span className="absolute -top-6 -right-1 sm:-top-4 sm:-right-2 rotate-[8deg] bg-butter text-plum-deep font-display text-[16px] font-semibold rounded-full py-2.5 px-4 shadow z-10">
               kostenlos &middot; f&uuml;r alle
             </span>
 
@@ -131,7 +132,7 @@ export function LandingPage() {
               {/* Card header */}
               <div className="flex items-center gap-2 mb-4">
                 <span className="w-2 h-2 rounded-full bg-sage" />
-                <span className="wg-label">
+                <span className="wg-label text-ink-soft">
                   Spieleabend April &middot; 23 Spiele
                 </span>
               </div>
@@ -155,7 +156,7 @@ export function LandingPage() {
                       <span className={`w-[7px] h-[7px] rounded-full flex-shrink-0 ${game.status === 'verfuegbar' ? 'bg-sage' : 'bg-butter'}`} />
                       <span className="font-display text-[15px] font-semibold text-ink leading-tight truncate">{game.name}</span>
                     </div>
-                    <div className="flex items-center gap-1.5 mt-1 text-ink-mute text-[11px]">
+                    <div className="flex items-center gap-1.5 mt-1 text-ink-soft text-[11px]">
                       <span>{game.year}</span>
                       <span className="w-[3px] h-[3px] rounded-full bg-ink-mute" />
                       <span>{game.players}</span>
@@ -217,14 +218,14 @@ export function LandingPage() {
           </h2>
           <div className="grid md:grid-cols-2 gap-8">
             <div className="bg-paper-hi border-[1.5px] border-rule rounded-2xl p-8">
-              <p className="text-ink-mute text-sm">Privat &amp; famili&auml;r</p>
+              <p className="text-ink-soft text-sm">Privat &amp; famili&auml;r</p>
               <h3 className="font-display text-xl text-plum-deep mt-1.5">Private Spieleabende</h3>
               <p className="text-ink-soft mt-3 leading-relaxed">
                 Du l&auml;dst Freunde zum Spieleabend ein und willst wissen, wer welche Spiele mitbringt? Erstelle einen Treff, teile den Link in der Gruppe und alle tragen ihre Spiele ein. Kein Hin-und-her-Schreiben mehr.
               </p>
             </div>
             <div className="bg-paper-hi border-[1.5px] border-rule rounded-2xl p-8">
-              <p className="text-ink-mute text-sm">Verein &amp; Community</p>
+              <p className="text-ink-soft text-sm">Verein &amp; Community</p>
               <h3 className="font-display text-xl text-plum-deep mt-1.5">Brettspiel-Veranstaltungen</h3>
               <p className="text-ink-soft mt-3 leading-relaxed">
                 Du organisierst ein Brettspiel-Treffen f&uuml;r einen Verein oder eine Community? Verwalte mehrere Treffs, behalte den &Uuml;berblick &uuml;ber Teilnehmer und Spiele und nutze die Statistiken f&uuml;r die Planung.
@@ -242,7 +243,7 @@ export function LandingPage() {
           </h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {[
-              { icon: '\uD83C\uDFB2', title: 'BoardGameGeek-Integration', body: 'Spiele direkt aus der BGG-Datenbank mit \u00fcber 130.000 Eintr\u00e4gen suchen und hinzuf\u00fcgen.' },
+              { icon: '\uD83C\uDFB2', title: 'BoardGameGeek-Integration', body: 'Spiele direkt aus der BGG-Datenbank mit \u00fcber 180.000 Eintr\u00e4gen suchen und hinzuf\u00fcgen.' },
               { icon: '\u26A1', title: 'Echtzeit-Updates', body: 'Alle \u00c4nderungen werden sofort bei allen Teilnehmern angezeigt \u2014 ohne Reload.' },
               { icon: '\uD83D\uDE4B', title: 'Spieler & Bringer', body: 'Teilnehmer melden Interesse an und sagen zu, Spiele mitzubringen.' },
               { icon: '\uD83D\uDCCA', title: 'Statistiken', body: '\u00dcbersicht \u00fcber Teilnehmer, Spiele, beliebteste Titel und Aktivit\u00e4tsverlauf.' },
@@ -264,12 +265,12 @@ export function LandingPage() {
       {/* ── Kaffeekassenprinzip ──────────────────────────────────── */}
       <section className="bg-paper py-16 sm:py-24">
         <div className="container mx-auto px-4">
-          <div className="bg-paper-hi border-l-4 border-butter rounded-2xl p-9 max-w-5xl mx-auto bg-gradient-to-br from-butter-50 to-transparent">
+          <div className="bg-paper-hi border-l-4 border-butter rounded-2xl p-6 sm:p-9 max-w-5xl mx-auto bg-gradient-to-br from-butter-50 to-transparent">
             <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-8 items-center">
               <div>
                 <p className="text-butter-deep text-sm font-bold">Frei und werbefrei</p>
-                <h2 className="font-display text-4xl text-plum-deep mt-2.5">
-                  Kaffeekassenprinzip.
+                <h2 className="font-display text-2xl sm:text-4xl text-plum-deep mt-2.5">
+                  Kaffeekassen&shy;prinzip.
                 </h2>
                 <p className="mt-3 text-[15px] leading-relaxed max-w-[600px]">
                   Brettspieltreff ist und bleibt kostenlos. Wer mag, wirft etwas in die digitale Kaffeekasse &mdash; das h&auml;lt Server, Domain und Entwickler bei Laune.
@@ -280,7 +281,7 @@ export function LandingPage() {
                   href={bmcBase}
                   target="_blank"
                   rel="noreferrer"
-                  className="bg-butter text-plum-deep font-bold rounded-lg px-5 py-2.5 hover:bg-butter-hi transition-colors"
+                  className="wg-btn-donate px-5 text-base"
                 >
                   3&nbsp;&euro;
                 </a>
@@ -288,7 +289,7 @@ export function LandingPage() {
                   href={bmcBase}
                   target="_blank"
                   rel="noreferrer"
-                  className="bg-butter text-plum-deep font-bold rounded-lg px-5 py-2.5 hover:bg-butter-hi transition-colors"
+                  className="wg-btn-donate px-5 text-base"
                 >
                   5&nbsp;&euro;
                 </a>
@@ -296,7 +297,7 @@ export function LandingPage() {
                   href={bmcBase}
                   target="_blank"
                   rel="noreferrer"
-                  className="bg-butter text-plum-deep font-bold rounded-lg px-5 py-2.5 hover:bg-butter-hi transition-colors"
+                  className="wg-btn-donate px-5 text-base"
                 >
                   10&nbsp;&euro;
                 </a>
@@ -311,14 +312,14 @@ export function LandingPage() {
         <section className="bg-ink py-16 sm:py-24">
           <div className="container mx-auto px-4 max-w-3xl text-center">
             <h2 className="font-display text-3xl text-paper-hi">
-              Bereit f&uuml;r den n&auml;chsten Spielabend?
+              Bereit f&uuml;r den n&auml;chsten Spieleabend?
             </h2>
             <p className="text-paper-hi/70 mt-3">
               Erstelle in zwei Minuten einen Treff, teile den Link, und ihr seid startklar.
             </p>
             <Link
               to="/register"
-              className="inline-block mt-8 bg-plum text-white font-bold px-8 py-3 rounded-lg hover:bg-plum-deep transition-colors"
+              className="wg-btn-secondary mt-8 h-12 px-8 text-base"
             >
               Kostenlos registrieren
             </Link>
@@ -342,11 +343,11 @@ export function LandingPage() {
               </a>
             </p>
             <BggAttribution linkHoverClassName="hover:text-paper-hi" onDark />
-            <nav className="flex items-center gap-4">
-              <Link to="/login" className="hover:text-paper-hi transition-colors">Anmelden</Link>
-              <Link to="/register" className="hover:text-paper-hi transition-colors">Registrieren</Link>
-              <Link to="/impressum" className="hover:text-paper-hi transition-colors">Impressum</Link>
-              <Link to="/datenschutz" className="hover:text-paper-hi transition-colors">Datenschutz</Link>
+            <nav className="flex flex-wrap items-center justify-center gap-x-4">
+              <Link to="/login" className="inline-flex items-center min-h-11 hover:text-paper-hi transition-colors">Anmelden</Link>
+              <Link to="/register" className="inline-flex items-center min-h-11 hover:text-paper-hi transition-colors">Registrieren</Link>
+              <Link to="/impressum" className="inline-flex items-center min-h-11 hover:text-paper-hi transition-colors">Impressum</Link>
+              <Link to="/datenschutz" className="inline-flex items-center min-h-11 hover:text-paper-hi transition-colors">Datenschutz</Link>
             </nav>
           </div>
         </div>

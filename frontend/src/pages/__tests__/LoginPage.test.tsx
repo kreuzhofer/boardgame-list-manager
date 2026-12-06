@@ -136,6 +136,34 @@ describe('LoginPage', () => {
     });
   });
 
+  // Same targets as the magic link (api: magicLink.routes.ts)
+  it.each([
+    ['account_owner', '/events'],
+    ['admin', '/events'],
+    ['player', '/meine-treffs'],
+  ] as const)('sends a %s to %s after password login', async (role, target) => {
+    vi.mocked(client.accountsApi.login).mockResolvedValue({
+      token: 'test-token',
+      account: {
+        id: '123',
+        email: 'test@example.com',
+        role,
+        status: 'active',
+        displayName: null,
+        createdAt: '2024-01-01T00:00:00Z',
+      },
+    });
+
+    renderLoginPage();
+    fireEvent.click(screen.getByRole('button', { name: /lieber mit passwort anmelden/i }));
+    fireEvent.change(screen.getByLabelText('E-Mail'), { target: { value: 'test@example.com' } });
+    fireEvent.change(screen.getByLabelText('Passwort'), { target: { value: 'password123' } });
+    fireEvent.click(screen.getByRole('button', { name: /^mit passwort anmelden$/i }));
+
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalled());
+    expect(mockNavigate.mock.calls.map(([path]) => path)).toEqual([target]);
+  });
+
   it('shows error message on failed password login', async () => {
     vi.mocked(client.accountsApi.login).mockRejectedValue(
       new client.ApiError('E-Mail oder Passwort ist falsch.', 'INVALID_CREDENTIALS')

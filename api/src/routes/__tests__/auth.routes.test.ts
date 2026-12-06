@@ -94,6 +94,8 @@ describe('Auth Routes - POST /api/auth/verify', () => {
 
       expect(response.body.success).toBe(false);
       expect(response.body.message).toBe('Falsches Passwort');
+      // The frontend picks its friendly message by this code
+      expect(response.body.error).toBe('INVALID_PASSWORD');
       expect(response.body.token).toBeUndefined();
     });
 

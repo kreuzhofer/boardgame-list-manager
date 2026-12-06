@@ -331,7 +331,7 @@ export function EventsPage() {
       setEvents(response.events);
     } catch (err) {
       const apiError = err as ApiError;
-      setError(apiError.message || 'Konnte Events nicht laden.');
+      setError(apiError.message || 'Konnte Treffs nicht laden.');
     }
   };
 
@@ -379,7 +379,7 @@ export function EventsPage() {
         setError(null);
       } catch (err) {
         const apiError = err as ApiError;
-        setError(apiError.message || 'Konnte Events nicht laden.');
+        setError(apiError.message || 'Konnte Treffs nicht laden.');
       } finally {
         setLoading(false);
       }

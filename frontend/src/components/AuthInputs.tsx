@@ -52,7 +52,7 @@ interface AuthFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'cl
 export function AuthEmailField({ label, id, ...inputProps }: AuthFieldProps) {
   return (
     <div>
-      <label htmlFor={id} className="wg-label text-ink-mute">
+      <label htmlFor={id} className="wg-label text-ink-soft">
         {label}
       </label>
       <div className="mt-2 flex items-center gap-2 px-4 h-12 bg-paper-hi border border-rule rounded-xl focus-within:ring-2 focus-within:ring-plum focus-within:border-plum transition">
@@ -61,7 +61,7 @@ export function AuthEmailField({ label, id, ...inputProps }: AuthFieldProps) {
           {...inputProps}
           id={id}
           type="email"
-          className="flex-1 bg-transparent outline-none text-ink placeholder-ink-mute"
+          className="flex-1 min-w-0 h-full bg-transparent outline-none text-ink placeholder-ink-mute"
         />
       </div>
     </div>
@@ -74,6 +74,8 @@ interface AuthPasswordFieldProps extends AuthFieldProps {
    * Defaults to true.
    */
   withToggle?: boolean;
+  /** What the toggle's accessible name refers to, e.g. "Kennwort" for events. */
+  toggleNoun?: string;
 }
 
 /**
@@ -84,12 +86,13 @@ export function AuthPasswordField({
   label,
   id,
   withToggle = true,
+  toggleNoun = 'Passwort',
   ...inputProps
 }: AuthPasswordFieldProps) {
   const [visible, setVisible] = useState(false);
   return (
     <div>
-      <label htmlFor={id} className="wg-label text-ink-mute">
+      <label htmlFor={id} className="wg-label text-ink-soft">
         {label}
       </label>
       <div className="mt-2 flex items-center gap-2 px-4 h-12 bg-paper-hi border border-rule rounded-xl focus-within:ring-2 focus-within:ring-plum focus-within:border-plum transition">
@@ -98,14 +101,14 @@ export function AuthPasswordField({
           {...inputProps}
           id={id}
           type={visible ? 'text' : 'password'}
-          className="flex-1 bg-transparent outline-none text-ink placeholder-ink-mute"
+          className="flex-1 min-w-0 h-full bg-transparent outline-none text-ink placeholder-ink-mute"
         />
         {withToggle && (
           <button
             type="button"
             onClick={() => setVisible((v) => !v)}
-            className="text-xs font-bold text-plum hover:text-plum-deep transition-colors"
-            aria-label={visible ? 'Passwort verbergen' : 'Passwort anzeigen'}
+            className="min-h-11 px-2 -mr-2 text-xs font-bold text-plum hover:text-plum-deep transition-colors"
+            aria-label={`${toggleNoun} ${visible ? 'verbergen' : 'anzeigen'}`}
           >
             {visible ? 'Verbergen' : 'Anzeigen'}
           </button>

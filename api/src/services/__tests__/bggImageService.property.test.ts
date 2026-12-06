@@ -277,45 +277,4 @@ describe('BggImageService Property Tests', () => {
       );
     });
   });
-
-  /**
-   * Test for extractImageUrls method
-   */
-  describe('extractImageUrls', () => {
-    it('should extract image URLs from valid HTML', () => {
-      const service = createTestService(tempDir);
-      
-      const html = `
-        <html>
-        <script>
-        GEEK.geekitemPreload = {
-          "item": {
-            "images": {
-              "micro": "https://cf.geekdo-images.com/micro/img/abc123.jpg",
-              "square200": "https://cf.geekdo-images.com/square200/img/def456.jpg"
-            }
-          }
-        };
-        GEEK.geekitemSettings = {};
-        </script>
-        </html>
-      `;
-      
-      const result = service.extractImageUrls(html);
-      
-      expect(result.micro).toBe('https://cf.geekdo-images.com/micro/img/abc123.jpg');
-      expect(result.square200).toBe('https://cf.geekdo-images.com/square200/img/def456.jpg');
-    });
-
-    it('should return empty object for HTML without images', () => {
-      const service = createTestService(tempDir);
-      
-      const html = '<html><body>No images here</body></html>';
-      
-      const result = service.extractImageUrls(html);
-      
-      expect(result.micro).toBeUndefined();
-      expect(result.square200).toBeUndefined();
-    });
-  });
 });

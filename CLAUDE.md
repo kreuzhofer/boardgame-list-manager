@@ -46,11 +46,10 @@ checklist.
 
 ## Architecture
 
-Four Docker services orchestrated via `docker-compose.yml`:
+Three Docker services orchestrated via `docker-compose.yml`:
 
 - **api/** — Express/Node backend (port 3006). Layered as routes → services → repositories → Prisma ORM → PostgreSQL.
 - **frontend/** — React 18 + Vite + Tailwind CSS (port 8086, nginx in production). Feature folders: components, pages, hooks, contexts.
-- **services/crawler/** — Puppeteer-based BGG scraper (port 3001/9101). Optional Apify proxy support.
 - **postgresql** — PostgreSQL 15 (port 5456 on host, 5432 in container).
 
 ### Two independent auth systems
@@ -79,7 +78,7 @@ Three stages, each can run independently:
 
 1. **CSV Import** (`BggImportService`) — loads `api/data/boardgames_ranks.csv` in batches of 1000. Uses upsert to never overwrite enrichment data. Endpoint: `POST /api/bgg/import` (returns 202, runs in background).
 2. **In-Memory Cache** (`BggCache` singleton) — loads from DB if DB has ≥ CSV row count (indicates enriched data), else from CSV. Supports fuzzy search with alternate-names index. Primary name matches get +10 score bonus.
-3. **Web Scraping Enrichment** (`BggEnrichmentService`) — fetches BGG pages, extracts `GEEK.geekitemPreload` JSON for alternate names, designers, categories, mechanics. Endpoint: `POST /api/bgg/enrich` (202, background). Rate-limit handling with 5s delay and 3 retries.
+3. **XML API Enrichment** (`BggEnrichmentService`) — fetches `thing` items from the official BGG XML API2 (`BggXmlApiClient`, bearer token `BGG_API_TOKEN`) in batches of 20 for alternate names, designers, categories, mechanics; stores the raw item in `bgg_games.raw_xml_item`. Endpoint: `POST /api/bgg/enrich` (202, background). One shared rate limiter for all BGG calls: ≥5 s between requests (`BGG_API_MIN_INTERVAL_MS`), backoff on 429/5xx honouring Retry-After. Thumbnails (`BggImageService`) use the same client. BGG's HTML pages sit behind a Cloudflare challenge, so do not scrape them.
 
 ## Build & Run
 
@@ -156,7 +155,7 @@ Files: `*.property.test.ts`. Default: `{ numRuns: 3 }` unless there's a specific
 
 ## Environment Setup
 
-Copy `example.env` to `.env`. Key variables: `DATABASE_URL`, `EVENT_PASSWORD`, `JWT_SECRET` (min 32 chars), `VITE_API_URL`, `VITE_EVENT_NAME`, `DEFAULT_ADMIN_EMAIL/PASSWORD`, `CRAWLER_URL` (Docker: `http://crawler:3001`).
+Copy `example.env` to `.env`. Key variables: `DATABASE_URL`, `EVENT_PASSWORD`, `JWT_SECRET` (min 32 chars), `VITE_API_URL`, `VITE_EVENT_NAME`, `DEFAULT_ADMIN_EMAIL/PASSWORD`, `BGG_API_TOKEN` (BGG XML API2 bearer token, one per environment).
 
 ## Coding Conventions
 

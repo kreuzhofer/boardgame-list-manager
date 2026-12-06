@@ -28,12 +28,10 @@ services:
       - EVENT_NAME=${EVENT_NAME:-Brettspiel-Event}
       - API_PORT=3006
       - CORS_ORIGIN=${CORS_ORIGIN:-http://localhost:8086}
-      - SCRAPER_API_KEY=${SCRAPER_API_KEY:-}
       - BGG_SCRAPE_ENABLED=${BGG_SCRAPE_ENABLED:-true}
       - BGG_IMAGE_CACHE_DIR=/app/cache/bgg-images
       - BGG_API_TOKEN=${BGG_API_TOKEN:-}
       - BGG_API_MIN_INTERVAL_MS=${BGG_API_MIN_INTERVAL_MS:-5000}
-      - CRAWLER_URL=${CRAWLER_URL:-http://crawler:3001}
       - BMC_WEBHOOK_SECRET=${BMC_WEBHOOK_SECRET:-}
       - SMTP_HOST=${SMTP_HOST:-}
       - SMTP_PORT=${SMTP_PORT:-587}
@@ -48,23 +46,6 @@ services:
     depends_on:
       postgresql:
         condition: service_healthy
-
-  crawler:
-    build:
-      context: ./services/crawler
-      dockerfile: Dockerfile
-    pull_policy: build
-    ports:
-      - "${CRAWLER_PORT:-9101}:3001"
-    environment:
-      - CRAWLER_PORT=3001
-      - APIFY_PROXY_PASSWORD=${APIFY_PROXY_PASSWORD:-}
-      - APIFY_PROXY_USERNAME=${APIFY_PROXY_USERNAME:-}
-      - APIFY_PROXY_GROUPS=${APIFY_PROXY_GROUPS:-}
-      - APIFY_PROXY_COUNTRY=${APIFY_PROXY_COUNTRY:-}
-      - APIFY_PROXY_SESSION=${APIFY_PROXY_SESSION:-}
-      - APIFY_PROXY_HOSTNAME=${APIFY_PROXY_HOSTNAME:-proxy.apify.com}
-      - APIFY_PROXY_PORT=${APIFY_PROXY_PORT:-8000}
 
   postgresql:
     image: postgres:15-alpine

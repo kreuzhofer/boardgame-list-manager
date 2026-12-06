@@ -1,15 +1,30 @@
 /**
- * BggEnrichmentService - Service for enriching BGG game data via page scraping
- * 
+ * BggEnrichmentService - enriches BGG game data via the official BGG XML API2.
+ *
+ * All BGG traffic goes through the shared `bggXmlApiClient` singleton,
+ * which owns pacing (min interval between requests), retries/backoff and
+ * fatal auth detection. This service only batches ids (max 20 per
+ * `thing` request) and persists the results.
+ *
  * Requirements: 4.1-4.5, 5.5, 6.1-6.5, 6a.1-6a.4, 6b.1-6b.6, 6c.1-6c.5, 7.1-7.5
  */
 
 import { prisma } from '../lib/prisma';
 import { bggCache } from './bggCache';
-import pageFetchService, { ScraperApiError } from './pageFetchService';
 import { adminSseManager } from './adminSse.service';
-import type { BggXmlItem } from './bggXmlApiClient';
+import {
+  bggXmlApiClient,
+  BggXmlApiClient,
+  BggXmlItem,
+  BggApiAuthError,
+  BggApiConfigError,
+  BggItemNotFoundError,
+  BGG_THING_MAX_IDS,
+} from './bggXmlApiClient';
 import { mapXmlItemToEnrichment } from './bggXmlMapper';
+
+/** The part of the XML API client this service depends on (injectable for tests). */
+export type BggThingFetcher = Pick<BggXmlApiClient, 'fetchThings' | 'isConfigured'>;
 
 export interface EnrichmentData {
   alternateNames: Array<{ name: string; language?: string }>;
@@ -22,33 +37,14 @@ export interface EnrichmentData {
   publishers: string[];
   categories: string[];
   mechanics: string[];
-  /** Game-stat fields read from `geekitemPreload.item`. BGG returns
-   *  these as strings (e.g. "1", "150"); we parse to numbers and
-   *  store undefined when absent or unparseable. `playingtime` is
-   *  often null on BGG (Ark Nova has it null), so we don't capture
-   *  it — display-side derives the time range from min/max instead. */
+  /** Game-stat fields (`<minplayers value>` etc. in the XML API, string
+   *  fields in the legacy geekitemPreload). Parsed to positive integers;
+   *  undefined when absent or unparseable. `playingtime` is not
+   *  captured — display-side derives the time range from min/max. */
   minPlayers?: number;
   maxPlayers?: number;
   minPlaytime?: number;
   maxPlaytime?: number;
-}
-
-/**
- * Thrown by extractEnrichmentData when the BGG page has no
- * `GEEK.geekitemPreload` blob, an unparseable one, or one without
- * an `item` field. This is the normal shape of a "dead" page —
- * older entries, redirects, hidden games — and is a per-row
- * data condition, not an infrastructure problem. The bulk loop
- * still counts it as an error (so the operator sees the count)
- * but doesn't let it advance the consecutive-error counter,
- * since hitting a streak of these working backward in time
- * shouldn't kill the run.
- */
-export class EnrichmentExtractionError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = 'EnrichmentExtractionError';
-  }
 }
 
 export interface BulkEnrichmentStatus {
@@ -76,13 +72,15 @@ class BggEnrichmentService {
   };
 
   private stopRequested: boolean = false;
-  
-  // Error handling constants
-  private static readonly MAX_CONSECUTIVE_ERRORS = 10;
-  private static readonly RATE_LIMIT_DELAY_MS = 5000; // Wait 5s on 429
-  private static readonly MAX_RETRIES = 3;
 
-  constructor() {}
+  /** Batch-based progress of the running BGG bulk run (drives the ETA). */
+  private batchProgress: { done: number; total: number } | null = null;
+
+  // Consecutive failed units (whole batches or per-row DB/mapping
+  // failures) before the bulk run gives up.
+  private static readonly MAX_CONSECUTIVE_ERRORS = 10;
+
+  constructor(private readonly client: BggThingFetcher = bggXmlApiClient) {}
 
 
   /**
@@ -97,10 +95,12 @@ class BggEnrichmentService {
    *                                 normal (no-force) button.
    * @param options.onlyReferenced - Restrict the target set to BggGames
    *                                 referenced by any per-event Game row.
-   *                                 Cuts ScraperAPI cost dramatically.
-   * @param options.source         - 'bgg' (default) hits BGG via ScraperAPI;
-   *                                 'cache' re-runs the extractor against the
-   *                                 stored `raw_preload` blobs (no network).
+   * @param options.source         - 'bgg' (default) hits the BGG XML API;
+   *                                 'cache' re-runs the mapper/extractor
+   *                                 against stored raw blobs (no network).
+   *
+   * Throws BggApiConfigError for a 'bgg' run when BGG_API_TOKEN is not
+   * configured (checked before any DB change).
    *
    * Requirement 6a.1: Start background process, return 202
    */
@@ -116,6 +116,10 @@ class BggEnrichmentService {
     }
 
     const source = options.source ?? 'bgg';
+
+    if (source === 'bgg' && !this.client.isConfigured()) {
+      throw new BggApiConfigError();
+    }
 
     // For BGG-source runs with `force`: clear scraping_done on the target
     // set so the existing loop picks them up. Crash-resilient by design —
@@ -144,6 +148,7 @@ class BggEnrichmentService {
     };
 
     this.stopRequested = false;
+    this.batchProgress = null;
 
     const runner =
       source === 'cache'
@@ -205,7 +210,7 @@ class BggEnrichmentService {
     
     return {
       stopped: true,
-      message: 'Stop requested - will complete current game and stop',
+      message: 'Stop requested - will complete current batch and stop',
       status: this.getBulkStatus(),
     };
   }
@@ -215,7 +220,16 @@ class BggEnrichmentService {
    * Requirement 6b.5: Calculate ETA based on average processing rate
    */
   private calculateEta(): number | null {
-    if (!this.bulkStatus.startedAt || this.bulkStatus.processed === 0 || this.bulkStatus.total === 0) {
+    if (!this.bulkStatus.startedAt) return null;
+    if (this.batchProgress) {
+      // BGG runs: pace is set by the request limiter, so extrapolate
+      // from the average time per batch.
+      const { done, total } = this.batchProgress;
+      if (done === 0) return null;
+      const elapsedSeconds = (Date.now() - this.bulkStatus.startedAt.getTime()) / 1000;
+      return Math.ceil((total - done) * (elapsedSeconds / done));
+    }
+    if (this.bulkStatus.processed === 0 || this.bulkStatus.total === 0) {
       return null;
     }
     const elapsedMs = Date.now() - this.bulkStatus.startedAt.getTime();
@@ -253,123 +267,10 @@ class BggEnrichmentService {
 
 
   /**
-   * Fetch BGG page HTML using configured fetch providers
-   * Requirement 4.1, 6c.1: Fetch page and track response size
-   */
-  async fetchBggPage(bggId: number): Promise<{ html: string; bytes: number }> {
-    const result = await pageFetchService.fetchBggPage(bggId);
-    return { html: result.html, bytes: result.bytes };
-  }
-
-  /**
-   * Extract enrichment data from BGG page HTML
-   * Requirements 4.2, 4.3, 7.1, 7.2, 7.3, 7.4, 7.5
-   */
-  extractEnrichmentData(html: string): EnrichmentData {
-    // Extract GEEK.geekitemPreload JSON
-    const geekitemMatch = html.match(/GEEK\.geekitemPreload\s*=\s*(\{[\s\S]*?\});[\s\n]*GEEK\.geekitemSettings/);
-    
-    if (!geekitemMatch) {
-      throw new EnrichmentExtractionError('Could not find GEEK.geekitemPreload in HTML');
-    }
-
-    let geekitem: any;
-    try {
-      geekitem = JSON.parse(geekitemMatch[1]);
-    } catch (e) {
-      throw new EnrichmentExtractionError('Failed to parse GEEK.geekitemPreload JSON: ' + (e as Error).message);
-    }
-
-    const item = geekitem.item;
-    if (!item) {
-      throw new EnrichmentExtractionError('No item found in GEEK.geekitemPreload');
-    }
-    
-    // Extract alternate names
-    const alternateNames: Array<{ name: string; language?: string }> = [];
-    if (Array.isArray(item.alternatenames)) {
-      for (const alt of item.alternatenames) {
-        if (alt.name) {
-          alternateNames.push({
-            name: alt.name,
-            language: alt.nameid ? undefined : alt.language,
-          });
-        }
-      }
-    }
-    
-    // Extract linked entities from links object
-    const links = item.links || {};
-    const extractNames = (linkType: string): string[] => {
-      const linkArray = links[linkType];
-      if (!Array.isArray(linkArray)) return [];
-      return linkArray.map((l: any) => l.name).filter(Boolean);
-    };
-    
-    // Sanitize HTML in description
-    const sanitizeHtml = (html: string): string => {
-      if (!html) return '';
-      // Remove script tags and event handlers
-      return html
-        .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
-        .replace(/\s*on\w+\s*=\s*["'][^"']*["']/gi, '')
-        .replace(/<iframe\b[^<]*(?:(?!<\/iframe>)<[^<]*)*<\/iframe>/gi, '');
-    };
-    
-    // Numeric stat fields (strings on BGG, undefined if absent/garbage).
-    const parseStat = (v: unknown): number | undefined => {
-      if (v === null || v === undefined || v === '') return undefined;
-      const n = parseInt(String(v), 10);
-      return Number.isFinite(n) && n > 0 ? n : undefined;
-    };
-
-    return {
-      alternateNames,
-      primaryName: item.name || '',
-      description: sanitizeHtml(item.description || ''),
-      shortDescription: item.short_description || '',
-      slug: item.href || '',
-      designers: extractNames('boardgamedesigner'),
-      artists: extractNames('boardgameartist'),
-      publishers: extractNames('boardgamepublisher'),
-      categories: extractNames('boardgamecategory'),
-      mechanics: extractNames('boardgamemechanic'),
-      minPlayers: parseStat(item.minplayers),
-      maxPlayers: parseStat(item.maxplayers),
-      minPlaytime: parseStat(item.minplaytime),
-      maxPlaytime: parseStat(item.maxplaytime),
-    };
-  }
-
-  /**
-   * Same as extractEnrichmentData but also returns the raw
-   * `geekitemPreload.item` blob, for persistence in `raw_preload`.
-   * Storing the raw blob means future schema bumps are a re-extract
-   * pass against this data, not another ScraperAPI roundtrip.
-   */
-  private extractEnrichmentAndRaw(html: string): {
-    enrichment: EnrichmentData;
-    rawPreload: unknown;
-  } {
-    const enrichment = this.extractEnrichmentData(html);
-    const m = html.match(/GEEK\.geekitemPreload\s*=\s*(\{[\s\S]*?\});[\s\n]*GEEK\.geekitemSettings/);
-    let rawPreload: unknown = null;
-    if (m) {
-      try {
-        const parsed = JSON.parse(m[1]);
-        rawPreload = parsed?.item ?? null;
-      } catch {
-        rawPreload = null;
-      }
-    }
-    return { enrichment, rawPreload };
-  }
-
-  /**
-   * Re-run the extractor against an existing `raw_preload` blob,
-   * skipping BGG entirely. Returns the new EnrichmentData. Mirrors
-   * `extractEnrichmentData(html)` but takes the parsed `item`
-   * directly. Used by the "Aus Cache neu extrahieren" admin flow.
+   * Legacy extractor for rows enriched by the former page scraper:
+   * maps a stored `geekitemPreload.item` blob (`raw_preload`) to
+   * EnrichmentData. Used by the "Aus Cache neu extrahieren" admin flow
+   * for rows that have no `raw_xml_item` yet.
    */
   reextractFromRawPreload(item: any): EnrichmentData {
     const alternateNames: Array<{ name: string; language?: string }> = [];
@@ -457,37 +358,45 @@ class BggEnrichmentService {
       }
     }
     
-    // Fetch and parse BGG page
-    const { html } = await this.fetchBggPage(bggId);
-    const { enrichment: enrichmentData, rawPreload } = this.extractEnrichmentAndRaw(html);
+    // One-id request through the shared, rate-limited client queue.
+    const { items } = await this.client.fetchThings([bggId]);
+    const item = items.get(bggId);
+    if (!item) {
+      throw new BggItemNotFoundError(bggId);
+    }
 
-    // Store enrichment data + the raw blob (for future re-extraction)
+    return this.storeEnrichment(bggId, item);
+  }
+
+  /** Map + persist one XML item (enrichment, raw item) and refresh the search cache. */
+  private async storeEnrichment(bggId: number, item: BggXmlItem): Promise<EnrichmentData> {
+    const enrichmentData = mapXmlItemToEnrichment(item);
     await prisma.bggGame.update({
       where: { id: bggId },
       data: {
         scrapingDone: true,
         enrichedAt: new Date(),
         enrichmentData: enrichmentData as any,
-        rawPreload: rawPreload as any,
+        rawXmlItem: item as any,
       },
     });
-    
-    // Update in-memory cache with new alternate names
-    const alternateNames = enrichmentData.alternateNames.map(a => a.name);
-    bggCache.updateGameAlternateNames(bggId, alternateNames);
-    
+    bggCache.updateGameAlternateNames(
+      bggId,
+      enrichmentData.alternateNames.map((a) => a.name),
+    );
     return enrichmentData;
   }
 
   /**
-   * Process bulk enrichment in background
+   * Process bulk enrichment in background: batches of up to 20 ids, one
+   * `thing` request per batch through the shared client (which owns the
+   * pacing), then one row update per game.
    * Requirements 6a.3, 6a.4, 6b.6, 6c.3, 6c.4
    */
   private async processBulkEnrichment(
     options: { onlyReferenced?: boolean } = {},
   ): Promise<void> {
     const LOG_INTERVAL_MS = 60000; // Log every 60 seconds
-    const DELAY_MS = 1000; // 1 second between requests
 
     // Build the WHERE clause. Always filters by scraping_done=false; the
     // optional `onlyReferenced` flag intersects with bggIds referenced
@@ -507,10 +416,6 @@ class BggEnrichmentService {
 
     this.bulkStatus.total = needingEnrichment;
     this.bulkStatus.skipped = alreadyEnriched;
-    console.log(
-      `[BggEnrichment] Starting bulk enrichment of ${needingEnrichment} games ` +
-        `(${alreadyEnriched} already enriched${options.onlyReferenced ? ', referenced only' : ''})`,
-    );
 
     // Get all games needing enrichment, sorted by year_published DESC (newest first)
     // Requirement 6a.5: Sort by year_published descending so newer games are enriched first
@@ -519,146 +424,125 @@ class BggEnrichmentService {
       select: { id: true, yearPublished: true },
       orderBy: { yearPublished: 'desc' },
     });
-    
+
+    const totalBatches = Math.ceil(games.length / BGG_THING_MAX_IDS);
+    this.batchProgress = { done: 0, total: totalBatches };
+    console.log(
+      `[BggEnrichment] Starting bulk enrichment of ${needingEnrichment} games in ${totalBatches} ` +
+        `BGG XML API batches (${alreadyEnriched} already enriched${options.onlyReferenced ? ', referenced only' : ''})`,
+    );
+
     let lastLogTime = Date.now();
     let consecutiveErrors = 0;
-    
-    for (const game of games) {
-      // Check for stop request before processing each game
+
+    for (let offset = 0; offset < games.length; offset += BGG_THING_MAX_IDS) {
+      // Check for stop request before each batch
       if (this.stopRequested) {
         this.finishBulkEnrichment('Stopped by user');
         return;
       }
 
+      const batchIds = games.slice(offset, offset + BGG_THING_MAX_IDS).map((g) => g.id);
+
+      let result;
       try {
-        const result = await this.fetchWithRetry(game.id);
-        this.bulkStatus.bytesTransferred += result.bytes;
-        
-        const { enrichment: enrichmentData, rawPreload } =
-          this.extractEnrichmentAndRaw(result.html);
-
-        await prisma.bggGame.update({
-          where: { id: game.id },
-          data: {
-            scrapingDone: true,
-            enrichedAt: new Date(),
-            enrichmentData: enrichmentData as any,
-            rawPreload: rawPreload as any,
-          },
-        });
-        
-        // Update in-memory cache with new alternate names
-        const alternateNames = enrichmentData.alternateNames.map(a => a.name);
-        bggCache.updateGameAlternateNames(game.id, alternateNames);
-        
-        this.bulkStatus.processed++;
-        consecutiveErrors = 0; // Reset on success
-
-        // Broadcast progress every 10 games
-        if (this.bulkStatus.processed % 10 === 0 || this.bulkStatus.processed === this.bulkStatus.total) {
-          adminSseManager.broadcast({
-            type: 'bgg:enrich-progress',
-            running: true,
-            processed: this.bulkStatus.processed,
-            total: this.bulkStatus.total,
-            skipped: this.bulkStatus.skipped,
-            errors: this.bulkStatus.errors,
-            bytesTransferred: this.bulkStatus.bytesTransferred,
-            etaSeconds: this.calculateEta(),
-          });
-        }
-
-        // Log progress every 60 seconds
-        const now = Date.now();
-        if (now - lastLogTime >= LOG_INTERVAL_MS) {
-          lastLogTime = now;
-          const eta = this.calculateEta();
-          const etaStr = eta ? this.formatDuration(eta) : 'calculating...';
-          console.log(
-            `[BggEnrichment] Progress: ${this.bulkStatus.processed}/${this.bulkStatus.total} games enriched ` +
-            `(${this.bulkStatus.skipped} skipped, ${this.bulkStatus.errors} errors) - ` +
-            `${this.formatBytes(this.bulkStatus.bytesTransferred)} transferred - ETA: ${etaStr}`
-          );
-        }
-        
-        // Delay between requests to respect rate limits
-        await new Promise(resolve => setTimeout(resolve, DELAY_MS));
-        
+        result = await this.client.fetchThings(batchIds);
       } catch (error) {
-        this.bulkStatus.errors++;
+        this.bulkStatus.errors += batchIds.length;
 
-        // Check for fatal ScraperAPI errors (credits exhausted)
-        if (error instanceof ScraperApiError && error.isFatal) {
-          console.error(`[BggEnrichment] Fatal error: ${error.message}`);
-          this.finishBulkEnrichment(`ScraperAPI error: ${error.message}`);
+        // Bad/expired token, Cloudflare challenge or missing token: no
+        // point continuing. Rows of this batch stay pending.
+        if (error instanceof BggApiAuthError || error instanceof BggApiConfigError) {
+          console.error(`[BggEnrichment] Fatal BGG API error: ${error.message}`);
+          this.finishBulkEnrichment(error.message);
           return;
         }
 
-        // Per-row data conditions (no preload blob on the page,
-        // unparseable JSON, missing item) are not infrastructure
-        // problems. Count them as errors for the operator's view but
-        // don't advance the consecutive-error counter — older games
-        // can produce streaks of these and shouldn't end the run.
-        if (error instanceof EnrichmentExtractionError) {
-          console.warn(
-            `[BggEnrichment] Game ${game.id}: ${error.message} (skipped, not counted as consecutive)`,
-          );
-          // Mark as scraping_done so a resumed run doesn't keep
-          // trying the same dead page. enrichmentData stays null.
-          try {
-            await prisma.bggGame.update({
-              where: { id: game.id },
-              data: { scrapingDone: true, enrichedAt: new Date() },
-            });
-          } catch (e) {
-            console.error(`[BggEnrichment] Failed to mark ${game.id} as done:`, e);
-          }
-          await new Promise((resolve) => setTimeout(resolve, DELAY_MS));
-          continue;
-        }
-
         consecutiveErrors++;
-
-        // Check consecutive error threshold
         if (consecutiveErrors >= BggEnrichmentService.MAX_CONSECUTIVE_ERRORS) {
           console.error(`[BggEnrichment] Too many consecutive errors (${consecutiveErrors}), stopping`);
           this.finishBulkEnrichment(`Too many consecutive errors (${consecutiveErrors})`);
           return;
         }
-
-        console.error(`[BggEnrichment] Error enriching game ${game.id}:`, error);
-        // Continue with next game
+        console.error(
+          `[BggEnrichment] Batch starting at game ${batchIds[0]} failed (${batchIds.length} games left pending):`,
+          error,
+        );
+        this.batchProgress.done++;
+        continue;
       }
-    }
-    
-    this.finishBulkEnrichment('Completed');
-  }
 
-  /**
-   * Fetch with retry logic for rate limiting (429)
-   */
-  private async fetchWithRetry(bggId: number): Promise<{ html: string; bytes: number }> {
-    let lastError: Error | null = null;
-    
-    for (let attempt = 1; attempt <= BggEnrichmentService.MAX_RETRIES; attempt++) {
-      try {
-        return await this.fetchBggPage(bggId);
-      } catch (error) {
-        lastError = error as Error;
-        
-        // Only retry on 429 (rate limit)
-        if (error instanceof ScraperApiError && error.shouldRetry) {
-          console.log(`[BggEnrichment] Rate limited, waiting ${BggEnrichmentService.RATE_LIMIT_DELAY_MS}ms before retry ${attempt}/${BggEnrichmentService.MAX_RETRIES}`);
-          await new Promise(resolve => setTimeout(resolve, BggEnrichmentService.RATE_LIMIT_DELAY_MS));
+      // A batch that came back from BGG means the API path is healthy.
+      consecutiveErrors = 0;
+      this.bulkStatus.bytesTransferred += result.bytes;
+
+      for (const id of batchIds) {
+        const item = result.items.get(id);
+        if (!item) {
+          // Per-row data condition (deleted/unknown id on BGG), not an
+          // infrastructure problem: count it as an error for the operator
+          // but don't advance the consecutive-error counter. Mark it
+          // scraping_done so a resumed run doesn't retry it forever;
+          // enrichmentData stays null.
+          this.bulkStatus.errors++;
+          console.warn(`[BggEnrichment] Game ${id}: not returned by BGG XML API (skipped, not counted as consecutive)`);
+          try {
+            await prisma.bggGame.update({
+              where: { id },
+              data: { scrapingDone: true, enrichedAt: new Date() },
+            });
+          } catch (e) {
+            console.error(`[BggEnrichment] Failed to mark ${id} as done:`, e);
+          }
           continue;
         }
-        
-        // Don't retry other errors
-        throw error;
+
+        try {
+          await this.storeEnrichment(id, item);
+          this.bulkStatus.processed++;
+          consecutiveErrors = 0;
+        } catch (error) {
+          this.bulkStatus.errors++;
+          consecutiveErrors++;
+          console.error(`[BggEnrichment] Error storing enrichment for game ${id}:`, error);
+          if (consecutiveErrors >= BggEnrichmentService.MAX_CONSECUTIVE_ERRORS) {
+            console.error(`[BggEnrichment] Too many consecutive errors (${consecutiveErrors}), stopping`);
+            this.finishBulkEnrichment(`Too many consecutive errors (${consecutiveErrors})`);
+            return;
+          }
+        }
+      }
+
+      this.batchProgress.done++;
+
+      // Broadcast progress after every batch (one batch ≈ one request interval)
+      adminSseManager.broadcast({
+        type: 'bgg:enrich-progress',
+        running: true,
+        processed: this.bulkStatus.processed,
+        total: this.bulkStatus.total,
+        skipped: this.bulkStatus.skipped,
+        errors: this.bulkStatus.errors,
+        bytesTransferred: this.bulkStatus.bytesTransferred,
+        etaSeconds: this.calculateEta(),
+      });
+
+      // Log progress every 60 seconds
+      const now = Date.now();
+      if (now - lastLogTime >= LOG_INTERVAL_MS) {
+        lastLogTime = now;
+        const eta = this.calculateEta();
+        const etaStr = eta ? this.formatDuration(eta) : 'calculating...';
+        console.log(
+          `[BggEnrichment] Progress: ${this.bulkStatus.processed}/${this.bulkStatus.total} games enriched ` +
+          `(batch ${this.batchProgress.done}/${this.batchProgress.total}, ` +
+          `${this.bulkStatus.skipped} skipped, ${this.bulkStatus.errors} errors) - ` +
+          `${this.formatBytes(this.bulkStatus.bytesTransferred)} transferred - ETA: ${etaStr}`
+        );
       }
     }
-    
-    throw lastError;
+
+    this.finishBulkEnrichment('Completed');
   }
 
   /**
@@ -757,7 +641,8 @@ class BggEnrichmentService {
     this.bulkStatus.completedAt = new Date();
     this.bulkStatus.etaSeconds = null;
     this.bulkStatus.stopReason = reason;
-    
+    this.batchProgress = null;
+
     const elapsed = this.bulkStatus.completedAt.getTime() - (this.bulkStatus.startedAt?.getTime() || 0);
     const durationSeconds = Math.floor(elapsed / 1000);
     console.log(

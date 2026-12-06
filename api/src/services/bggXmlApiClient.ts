@@ -178,7 +178,7 @@ export class BggXmlApiClient {
         return result;
       });
       if (outcome.kind === 'ok') {
-        const items = this.parseItems(outcome.body);
+        const items = parseThingResponse(outcome.body);
         const missingIds = unique.filter((id) => !items.has(id));
         return { items, missingIds, bytes: outcome.bytes };
       }
@@ -260,31 +260,35 @@ export class BggXmlApiClient {
     const body = await response.text();
     return { kind: 'ok', body, bytes: Buffer.byteLength(body, 'utf8') };
   }
+}
 
-  private parseItems(body: string): Map<number, BggXmlItem> {
-    let doc: any;
-    try {
-      doc = xmlParser.parse(body);
-    } catch (error) {
-      throw new BggApiError(`Unparseable BGG API response: ${(error as Error).message}`, 200, false);
-    }
-    if (doc?.error) {
-      const msg = typeof doc.error === 'object' ? doc.error.message : doc.error;
-      throw new BggApiError(`BGG API error: ${msg ?? 'unknown'}`, 200, false);
-    }
-    if (doc?.items === undefined) {
-      throw new BggApiError('Unexpected BGG API response: no <items> root', 200, false);
-    }
-    const map = new Map<number, BggXmlItem>();
-    const items: unknown = typeof doc.items === 'object' ? doc.items.item : undefined;
-    if (Array.isArray(items)) {
-      for (const item of items as BggXmlItem[]) {
-        const id = Number(item?.id);
-        if (Number.isInteger(id) && id > 0) map.set(id, item);
-      }
-    }
-    return map;
+/**
+ * Parse a `thing` response body into items keyed by numeric id.
+ * Throws BggApiError for <error> documents and unexpected shapes.
+ */
+export function parseThingResponse(body: string): Map<number, BggXmlItem> {
+  let doc: any;
+  try {
+    doc = xmlParser.parse(body);
+  } catch (error) {
+    throw new BggApiError(`Unparseable BGG API response: ${(error as Error).message}`, 200, false);
   }
+  if (doc?.error) {
+    const msg = typeof doc.error === 'object' ? doc.error.message : doc.error;
+    throw new BggApiError(`BGG API error: ${msg ?? 'unknown'}`, 200, false);
+  }
+  if (doc?.items === undefined) {
+    throw new BggApiError('Unexpected BGG API response: no <items> root', 200, false);
+  }
+  const map = new Map<number, BggXmlItem>();
+  const items: unknown = typeof doc.items === 'object' ? doc.items.item : undefined;
+  if (Array.isArray(items)) {
+    for (const item of items as BggXmlItem[]) {
+      const id = Number(item?.id);
+      if (Number.isInteger(id) && id > 0) map.set(id, item);
+    }
+  }
+  return map;
 }
 
 /** Retry-After as delta-seconds or HTTP date → milliseconds (undefined if absent/garbage). */

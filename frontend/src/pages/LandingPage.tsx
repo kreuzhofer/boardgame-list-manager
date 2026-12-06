@@ -341,7 +341,7 @@ export function LandingPage() {
                 Daniel Kreuzhofer
               </a>
             </p>
-            <BggAttribution linkHoverClassName="hover:text-paper-hi" />
+            <BggAttribution linkHoverClassName="hover:text-paper-hi" onDark />
             <nav className="flex items-center gap-4">
               <Link to="/login" className="hover:text-paper-hi transition-colors">Anmelden</Link>
               <Link to="/register" className="hover:text-paper-hi transition-colors">Registrieren</Link>

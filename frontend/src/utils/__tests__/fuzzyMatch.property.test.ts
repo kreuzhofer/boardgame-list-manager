@@ -56,7 +56,7 @@ describe('editDistance', () => {
         fc.property(
           fc.string({ minLength: 1 }),
           fc.integer({ min: 0, max: 100 }),
-          fc.char(),
+          fc.string({ unit: 'grapheme-ascii', minLength: 1, maxLength: 1 }),
           (base, posRaw, newChar) => {
             if (base.length === 0) return;
             const pos = posRaw % base.length;

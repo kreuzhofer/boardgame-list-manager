@@ -87,14 +87,15 @@ describe('useParticipantName - Property-Based Tests', () => {
       fc.assert(
         fc.property(
           // Generate strings with various unicode characters
-          fc.stringOf(
-            fc.oneof(
-              fc.char(),
-              fc.unicode(),
+          fc.string({
+            unit: fc.oneof(
+              fc.string({ unit: 'grapheme-ascii', minLength: 1, maxLength: 1 }),
+              fc.string({ unit: 'binary', minLength: 1, maxLength: 1 }),
               fc.constantFrom('ä', 'ö', 'ü', 'ß', 'é', 'ñ', 'ø', '中', '日', '한')
             ),
-            { minLength: 1, maxLength: 50 }
-          ).filter(s => s.trim().length > 0)
+            minLength: 1,
+            maxLength: 50,
+          }).filter(s => s.trim().length > 0)
            .map(s => s.trim()),
           (participantName) => {
             localStorage.clear();
@@ -125,9 +126,9 @@ describe('useParticipantName - Property-Based Tests', () => {
         fc.property(
           // Generate strings with leading/trailing whitespace
           fc.tuple(
-            fc.stringOf(fc.constantFrom(' ', '\t', '\n'), { minLength: 0, maxLength: 5 }),
+            fc.string({ unit: fc.constantFrom(' ', '\t', '\n'), minLength: 0, maxLength: 5 }),
             fc.string({ minLength: 1, maxLength: 50 }).filter(s => s.trim().length > 0),
-            fc.stringOf(fc.constantFrom(' ', '\t', '\n'), { minLength: 0, maxLength: 5 })
+            fc.string({ unit: fc.constantFrom(' ', '\t', '\n'), minLength: 0, maxLength: 5 })
           ).map(([leading, core, trailing]) => ({
             input: leading + core + trailing,
             expected: core.trim()
@@ -156,7 +157,7 @@ describe('useParticipantName - Property-Based Tests', () => {
       fc.assert(
         fc.property(
           // Generate strings that become empty after trimming
-          fc.stringOf(fc.constantFrom(' ', '\t', '\n', '\r'), { minLength: 1, maxLength: 20 }),
+          fc.string({ unit: fc.constantFrom(' ', '\t', '\n', '\r'), minLength: 1, maxLength: 20 }),
           (whitespaceOnly) => {
             localStorage.clear();
 

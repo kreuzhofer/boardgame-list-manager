@@ -143,9 +143,10 @@ describe('AutocompleteDropdown Alternate Names', () => {
       
       // Check that the scroll container has the expected max-height style
       // The scroll container is the div with overflow-y-auto
-      const scrollContainer = listbox.querySelector('.overflow-y-auto');
+      const scrollContainer = listbox.querySelector<HTMLElement>('.overflow-y-auto');
       expect(scrollContainer).toBeInTheDocument();
-      expect(scrollContainer).toHaveStyle({ maxHeight: 'min(400px, 60vh)' });
+      // Inline style, not toHaveStyle: the computed value is resolved to pixels
+      expect(scrollContainer?.style.maxHeight).toBe('min(400px, 60vh)');
     });
   });
 

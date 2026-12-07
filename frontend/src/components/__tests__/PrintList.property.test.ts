@@ -43,7 +43,7 @@ const participantArbitrary: fc.Arbitrary<Participant> = fc.record({
 const playerArbitrary: fc.Arbitrary<Player> = fc.record({
   id: fc.uuid(),
   participant: participantArbitrary,
-  addedAt: fc.date(),
+  addedAt: fc.date({ noInvalidDate: true }),
 });
 
 /**
@@ -52,7 +52,7 @@ const playerArbitrary: fc.Arbitrary<Player> = fc.record({
 const bringerArbitrary: fc.Arbitrary<Bringer> = fc.record({
   id: fc.uuid(),
   participant: participantArbitrary,
-  addedAt: fc.date(),
+  addedAt: fc.date({ noInvalidDate: true }),
 });
 
 /**
@@ -71,7 +71,7 @@ const gameArbitrary: fc.Arbitrary<Game> = fc.record({
   isHidden: fc.constant(false),
   players: fc.array(playerArbitrary, { minLength: 0, maxLength: 10 }),
   bringers: fc.array(bringerArbitrary, { minLength: 0, maxLength: 10 }),
-  createdAt: fc.date(),
+  createdAt: fc.date({ noInvalidDate: true }),
 }).map(game => ({
   ...game,
   status: game.bringers.length === 0 ? 'wunsch' as const : 'verfuegbar' as const,

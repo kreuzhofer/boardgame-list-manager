@@ -7,7 +7,7 @@
 
 import { useState, useEffect, ReactNode } from 'react';
 import { PasswordScreen } from './PasswordScreen';
-import { getEventToken, setEventToken, removeEventToken } from '../api/client';
+import { EVENT_TOKEN_REJECTED, getEventToken, setEventToken, removeEventToken } from '../api/client';
 
 interface AuthGuardProps {
   children: ReactNode;
@@ -76,6 +76,13 @@ export function AuthGuard({ children, slug, eventName, onAuthChange, onParticipa
   // Re-check auth when slug changes
   useEffect(() => {
     setIsAuthenticated(checkAuthentication(slug));
+  }, [slug]);
+
+  // The server can refuse a token before it expires (Requirement 5.3)
+  useEffect(() => {
+    const recheck = () => setIsAuthenticated(checkAuthentication(slug));
+    window.addEventListener(EVENT_TOKEN_REJECTED, recheck);
+    return () => window.removeEventListener(EVENT_TOKEN_REJECTED, recheck);
   }, [slug]);
 
   // Notify parent of auth state changes

@@ -155,7 +155,7 @@ Files: `*.property.test.ts`. Default: `{ numRuns: 3 }` unless there's a specific
 
 ## Environment Setup
 
-Copy `example.env` to `.env`. Key variables: `DATABASE_URL`, `EVENT_PASSWORD`, `JWT_SECRET` (min 32 chars), `VITE_API_URL`, `VITE_EVENT_NAME`, `DEFAULT_ADMIN_EMAIL/PASSWORD`, `BGG_API_TOKEN` (BGG XML API2 bearer token, one per environment).
+Copy `example.env` to `.env`. Key variables: `DATABASE_URL`, `EVENT_PASSWORD`, `JWT_SECRET` (min 32 chars; required, the API refuses to start in production with a missing or example value), `NODE_ENV` (`production` in Docker unless set), `VITE_API_URL`, `VITE_EVENT_NAME`, `DEFAULT_ADMIN_EMAIL/PASSWORD`, `BGG_API_TOKEN` (BGG XML API2 bearer token, one per environment).
 
 ## Coding Conventions
 

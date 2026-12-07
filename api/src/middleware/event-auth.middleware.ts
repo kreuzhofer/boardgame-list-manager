@@ -51,3 +51,30 @@ export function requireEventAuth(
   (req as EventAuthenticatedRequest).eventId = payload.eventId;
   next();
 }
+
+/**
+ * Answers 401 when the request carries an event token that is no longer valid,
+ * for example because JWT_SECRET was changed. Without this, resolveEventId
+ * would ignore the token and silently use the default event instead.
+ * Requests without an event token pass unchanged.
+ */
+export function rejectStaleEventToken(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): void {
+  const authHeader = req.headers.authorization;
+  const token = authHeader?.startsWith('Bearer ') ? authHeader.substring(7) : null;
+  const claims = token ? jwt.decode(token) : null;
+  const isEventToken = claims !== null && typeof claims === 'object' && claims.type === 'event';
+
+  if (token && isEventToken && !eventTokenService.verify(token)) {
+    res.status(401).json({
+      error: 'INVALID_EVENT_TOKEN',
+      message: 'Bitte gib das Kennwort noch einmal ein.',
+    });
+    return;
+  }
+
+  next();
+}

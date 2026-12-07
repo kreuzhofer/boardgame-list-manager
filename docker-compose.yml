@@ -26,6 +26,11 @@ services:
       - DATABASE_URL=postgresql://postgres:${DB_PASSWORD:-postgres}@postgresql:5432/${DB_NAME:-boardgame_event}
       - EVENT_PASSWORD=${EVENT_PASSWORD:-your-secret-password}
       - EVENT_NAME=${EVENT_NAME:-Brettspiel-Event}
+      - NODE_ENV=${NODE_ENV:-production}
+      # Required: without it the deployment stops here and the running containers stay up
+      - JWT_SECRET=${JWT_SECRET:?set a random value, for example from openssl rand -hex 32}
+      - DEFAULT_ADMIN_EMAIL=${DEFAULT_ADMIN_EMAIL:-}
+      - DEFAULT_ADMIN_PASSWORD=${DEFAULT_ADMIN_PASSWORD:-}
       - API_PORT=3006
       - CORS_ORIGIN=${CORS_ORIGIN:-http://localhost:8086}
       - BGG_SCRAPE_ENABLED=${BGG_SCRAPE_ENABLED:-true}

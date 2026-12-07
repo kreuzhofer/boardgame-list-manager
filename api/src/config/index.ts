@@ -1,5 +1,6 @@
 import dotenv from 'dotenv';
 import path from 'path';
+import { PUBLIC_DEFAULT_ADMIN_PASSWORD, resolveJwtSecret } from './secrets';
 
 // Load from root .env for local development
 dotenv.config({ path: path.resolve(__dirname, '../../../.env'), quiet: true });
@@ -21,6 +22,7 @@ function parseMinInterval(raw: string | undefined): number {
 }
 
 export const config = {
+  isProduction: process.env.NODE_ENV === 'production',
   database: {
     url: process.env.DATABASE_URL || `postgresql://postgres:${process.env.DB_PASSWORD || 'postgres'}@localhost:${process.env.DB_PORT || '5456'}/${process.env.DB_NAME || 'boardgame_event'}`,
   },
@@ -29,10 +31,10 @@ export const config = {
   },
   admin: {
     defaultEmail: process.env.DEFAULT_ADMIN_EMAIL || 'admin@example.com',
-    defaultPassword: process.env.DEFAULT_ADMIN_PASSWORD || 'admin',
+    defaultPassword: process.env.DEFAULT_ADMIN_PASSWORD || PUBLIC_DEFAULT_ADMIN_PASSWORD,
   },
   jwt: {
-    secret: process.env.JWT_SECRET || 'development-jwt-secret-change-in-production',
+    secret: resolveJwtSecret(process.env.JWT_SECRET, process.env.NODE_ENV),
     expiresIn: '7d',
   },
   eventToken: {

@@ -1,6 +1,8 @@
 import { Router, Request, Response } from 'express';
 import { randomUUID } from 'crypto';
+import { sendInvalidEventToken } from '../middleware/event-auth.middleware';
 import { sseManager } from '../services';
+import { eventTokenService } from '../services/event-token.service';
 
 const router = Router();
 
@@ -8,7 +10,7 @@ const router = Router();
 const HEARTBEAT_INTERVAL = 30000;
 
 /**
- * GET /api/events
+ * GET /api/sse?token=<event token>
  * Establishes an SSE connection with the client.
  * 
  * Response headers:
@@ -17,9 +19,17 @@ const HEARTBEAT_INTERVAL = 30000;
  *   - Connection: keep-alive
  * 
  * Sends heartbeat every 30 seconds to keep connection alive.
- * Broadcasts game events to all connected clients.
+ * Sends game events to the clients of the same event.
+ * The token is a query param because EventSource cannot send headers.
  */
 router.get('/', (req: Request, res: Response) => {
+  const token = typeof req.query.token === 'string' ? req.query.token : null;
+  const payload = token ? eventTokenService.verify(token) : null;
+  if (!payload) {
+    sendInvalidEventToken(res);
+    return;
+  }
+
   // Set SSE headers
   res.setHeader('Content-Type', 'text/event-stream');
   res.setHeader('Cache-Control', 'no-cache');
@@ -33,7 +43,7 @@ router.get('/', (req: Request, res: Response) => {
   const clientId = randomUUID();
   
   // Add client to SSE manager
-  sseManager.addClient(clientId, res);
+  sseManager.addClient(clientId, payload.eventId, res);
   
   console.log(`SSE client connected: ${clientId} (total: ${sseManager.getClientCount()})`);
 

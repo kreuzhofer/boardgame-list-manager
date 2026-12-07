@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
+import { setActiveEventSlug, setEventToken } from '../../api/client';
 import { useSSE, calculateBackoffDelay } from '../useSSE';
 
 /**
@@ -55,11 +56,15 @@ describe('useSSE', () => {
     vi.useFakeTimers();
     MockEventSource.reset();
     vi.stubGlobal('EventSource', MockEventSource);
+    setActiveEventSlug('sommer');
+    setEventToken('event-token', 'sommer');
   });
 
   afterEach(() => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
+    setActiveEventSlug(undefined);
+    localStorage.clear();
   });
 
   describe('connection establishment', () => {
@@ -79,6 +84,21 @@ describe('useSSE', () => {
 
       expect(MockEventSource.instances).toHaveLength(1);
       expect(MockEventSource.instances[0].url).toContain('/api/sse');
+    });
+
+    it('sends the token of the current event', () => {
+      renderHook(() => useSSE({ currentParticipantId: 'user-123', handlers: {} }));
+
+      const url = new URL(MockEventSource.instances[0].url);
+      expect(url.searchParams.get('token')).toBe('event-token');
+    });
+
+    it('does not connect without an event token', () => {
+      localStorage.clear();
+
+      renderHook(() => useSSE({ currentParticipantId: 'user-123', handlers: {} }));
+
+      expect(MockEventSource.instances).toHaveLength(0);
     });
 
     it('should not establish connection when disabled', () => {

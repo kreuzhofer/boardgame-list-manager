@@ -69,9 +69,10 @@ export const removeEventToken = (slug?: string): void => {
 export const EVENT_TOKEN_REJECTED = 'event-token-rejected';
 
 /** Drop a refused event token, unless it was replaced in the meantime. */
-function dropRejectedEventToken(rejectedToken: string, slug?: string): void {
-  if (getEventToken(slug) !== rejectedToken) return;
-  removeEventToken(slug);
+function dropRejectedEventToken(rejectedToken: string | null, slug?: string): void {
+  if (getEventToken(slug) === rejectedToken) {
+    removeEventToken(slug);
+  }
   window.dispatchEvent(new Event(EVENT_TOKEN_REJECTED));
 }
 
@@ -140,27 +141,26 @@ async function fetchApi<T>(
 ): Promise<T> {
   const url = `${getApiUrl()}${endpoint}`;
   
-  const defaultHeaders: HeadersInit = {
-    'Content-Type': 'application/json',
-  };
+  const defaultHeaders: Record<string, string> = {};
+
+  // For FormData the browser sets the content type with its own boundary
+  if (!(options.body instanceof FormData)) {
+    defaultHeaders['Content-Type'] = 'application/json';
+  }
 
   // Add auth header if requested and token exists
   if (includeAuth) {
     const token = getToken();
     if (token) {
-      (defaultHeaders as Record<string, string>)['Authorization'] = `Bearer ${token}`;
+      defaultHeaders['Authorization'] = `Bearer ${token}`;
     }
   }
 
-  // Attach event token as fallback when no account token is present
+  // Opens the data of the current event, next to the account login if there is one
   const eventSlug = activeEventSlug;
-  let sentEventToken: string | null = null;
-  if (!(defaultHeaders as Record<string, string>)['Authorization']) {
-    const eventToken = getEventToken(eventSlug);
-    if (eventToken) {
-      sentEventToken = eventToken;
-      (defaultHeaders as Record<string, string>)['Authorization'] = `Bearer ${eventToken}`;
-    }
+  const eventToken = getEventToken(eventSlug);
+  if (eventToken) {
+    defaultHeaders['x-event-token'] = eventToken;
   }
 
   const response = await fetch(url, {
@@ -179,8 +179,8 @@ async function fetchApi<T>(
       // Response is not JSON
     }
 
-    if (response.status === 401 && errorData?.error === 'INVALID_EVENT_TOKEN' && sentEventToken) {
-      dropRejectedEventToken(sentEventToken, eventSlug);
+    if (response.status === 401 && errorData?.error === 'INVALID_EVENT_TOKEN') {
+      dropRejectedEventToken(eventToken, eventSlug);
     }
 
     // Handle account API error format
@@ -634,38 +634,17 @@ export const thumbnailsApi = {
    * @returns Success response
    * Requirements: 023-custom-thumbnail-upload 1.1
    */
-  upload: async (gameId: string, file: File, participantId: string): Promise<{ success: boolean }> => {
-    const url = `${getApiUrl()}/api/thumbnails/${gameId}`;
+  upload: (gameId: string, file: File, participantId: string): Promise<{ success: boolean }> => {
     const formData = new FormData();
     formData.append('thumbnail', file);
 
-    const response = await fetch(url, {
+    return fetchApi<{ success: boolean }>(`/api/thumbnails/${gameId}`, {
       method: 'POST',
       headers: {
         'x-participant-id': participantId,
       },
       body: formData,
     });
-
-    if (!response.ok) {
-      let errorData: { error?: { message: string; code: string } } | null = null;
-      try {
-        errorData = await response.json();
-      } catch {
-        // Response is not JSON
-      }
-
-      if (errorData?.error) {
-        throw new ApiError(errorData.error.message, errorData.error.code);
-      }
-
-      throw new ApiError(
-        `HTTP ${response.status}: ${response.statusText}`,
-        'HTTP_ERROR'
-      );
-    }
-
-    return response.json();
   },
 
   /**

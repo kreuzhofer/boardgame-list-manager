@@ -35,6 +35,47 @@ describe('useParticipant Hook', () => {
     vi.clearAllMocks();
   });
 
+  describe('before and after the Kennwort', () => {
+    const guest = { id: 'guest-1', name: 'Alex' };
+
+    beforeEach(() => {
+      localStorage.setItem(PARTICIPANT_ID_STORAGE_KEY, guest.id);
+    });
+
+    it('waits for the Kennwort before it looks up the chosen name', async () => {
+      mockParticipantsApi.getById.mockResolvedValue({ participant: guest });
+      const { result, rerender } = renderHook(({ enabled }) => useParticipant(undefined, enabled), {
+        initialProps: { enabled: false },
+      });
+      expect(mockParticipantsApi.getById).not.toHaveBeenCalled();
+      expect(result.current.isLoading).toBe(true);
+
+      rerender({ enabled: true });
+
+      await waitFor(() => expect(result.current.participant).toEqual(guest));
+      expect(result.current.isLoading).toBe(false);
+    });
+
+    it('keeps the chosen name when the server asks for the Kennwort again', async () => {
+      mockParticipantsApi.getById.mockRejectedValueOnce(
+        Object.assign(new Error('Kennwort'), { code: 'INVALID_EVENT_TOKEN' }),
+      );
+      const { result, rerender } = renderHook(({ enabled }) => useParticipant(undefined, enabled), {
+        initialProps: { enabled: true },
+      });
+      await act(async () => {});
+      expect(localStorage.getItem(PARTICIPANT_ID_STORAGE_KEY)).toBe(guest.id);
+      // Still loading, so the name selection does not flash up after the Kennwort
+      expect(result.current.isLoading).toBe(true);
+
+      mockParticipantsApi.getById.mockResolvedValue({ participant: guest });
+      rerender({ enabled: false });
+      rerender({ enabled: true });
+
+      await waitFor(() => expect(result.current.participant).toEqual(guest));
+    });
+  });
+
   describe('Initial state', () => {
     /**
      * Test initial state with no stored participant

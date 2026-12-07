@@ -261,7 +261,7 @@ export class GameService {
       const participantName = participant?.name || 'Unbekannt';
       
       // Broadcast game:created event
-      sseManager.broadcast({
+      sseManager.broadcast(eventId, {
         type: 'game:created',
         gameId: game.id,
         participantId,
@@ -313,7 +313,7 @@ export class GameService {
       const participantName = participant?.name || 'Unbekannt';
       
       // Broadcast game:player-added event
-      sseManager.broadcast({
+      sseManager.broadcast(eventId, {
         type: 'game:player-added',
         gameId,
         participantId,
@@ -359,7 +359,7 @@ export class GameService {
       const game = await this.transformGame(entity, isHidden);
       
       // Broadcast game:player-removed event
-      sseManager.broadcast({
+      sseManager.broadcast(eventId, {
         type: 'game:player-removed',
         gameId,
         participantId: participantId,
@@ -406,7 +406,7 @@ export class GameService {
       const participantName = participant?.name || 'Unbekannt';
       
       // Broadcast game:bringer-added event
-      sseManager.broadcast({
+      sseManager.broadcast(eventId, {
         type: 'game:bringer-added',
         gameId,
         participantId,
@@ -452,7 +452,7 @@ export class GameService {
       const game = await this.transformGame(entity, isHidden);
       
       // Broadcast game:bringer-removed event
-      sseManager.broadcast({
+      sseManager.broadcast(eventId, {
         type: 'game:bringer-removed',
         gameId,
         participantId: participantId,
@@ -540,7 +540,7 @@ export class GameService {
     await this.repository.delete(gameId, eventId);
     
     // Broadcast game:deleted event
-    sseManager.broadcast({
+    sseManager.broadcast(eventId, {
       type: 'game:deleted',
       gameId,
       participantId: participantId,
@@ -594,7 +594,7 @@ export class GameService {
     const game = await this.transformGame(updatedEntity, isHidden);
 
     // Broadcast game:prototype-toggled event
-    sseManager.broadcast({
+    sseManager.broadcast(eventId, {
       type: 'game:prototype-toggled',
       gameId,
       participantId: participantId,

@@ -72,6 +72,11 @@ function removeParticipantId(slug?: string): void {
   }
 }
 
+/** The server wants the Kennwort again; this says nothing about the participant. */
+function isKennwortRequired(err: unknown): boolean {
+  return err instanceof Error && 'code' in err && err.code === 'INVALID_EVENT_TOKEN';
+}
+
 export interface UseParticipantReturn {
   participant: Participant | null;
   isLoading: boolean;
@@ -83,6 +88,7 @@ export interface UseParticipantReturn {
 
 /**
  * Hook for managing participant in localStorage with API validation
+ * @param enabled - False until the guest has entered the Kennwort; isLoading stays true until then
  * @returns Object with participant, isLoading, error, setParticipant, clearParticipant, and refreshParticipant
  * 
  * Requirements:
@@ -90,24 +96,10 @@ export interface UseParticipantReturn {
  * - 5.5: Verify participant still exists via API on load
  * - 5.6: Clear localStorage if participant no longer exists
  */
-export function useParticipant(slug?: string): UseParticipantReturn {
+export function useParticipant(slug?: string, enabled: boolean = true): UseParticipantReturn {
   const [participant, setParticipantState] = useState<Participant | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-
-  /**
-   * Fetch participant data from API and validate
-   */
-  const fetchParticipant = useCallback(async (participantId: string): Promise<Participant | null> => {
-    try {
-      const response = await participantsApi.getById(participantId);
-      return response.participant;
-    } catch (err) {
-      // Participant not found or other error
-      console.warn('Failed to fetch participant:', err);
-      return null;
-    }
-  }, []);
 
   /**
    * Refresh participant data from API
@@ -125,8 +117,17 @@ export function useParticipant(slug?: string): UseParticipantReturn {
     setIsLoading(true);
     setError(null);
 
-    const fetchedParticipant = await fetchParticipant(storedParticipantId);
-    
+    let fetchedParticipant: Participant | null = null;
+    try {
+      fetchedParticipant = (await participantsApi.getById(storedParticipantId)).participant;
+    } catch (err) {
+      // Keep the chosen name and stay in loading until the Kennwort was entered
+      if (isKennwortRequired(err)) return;
+
+      // Participant not found or other error
+      console.warn('Failed to fetch participant:', err);
+    }
+
     if (fetchedParticipant) {
       setParticipantState(fetchedParticipant);
     } else {
@@ -136,7 +137,7 @@ export function useParticipant(slug?: string): UseParticipantReturn {
     }
 
     setIsLoading(false);
-  }, [fetchParticipant, slug]);
+  }, [slug]);
 
   /**
    * Set participant and store ID in localStorage
@@ -157,10 +158,12 @@ export function useParticipant(slug?: string): UseParticipantReturn {
     setError(null);
   }, [slug]);
 
-  // Initialize on mount - validate stored participant
+  // Validate stored participant as soon as the event data is accessible
   useEffect(() => {
-    refreshParticipant();
-  }, [refreshParticipant]);
+    if (enabled) {
+      refreshParticipant();
+    }
+  }, [enabled, refreshParticipant]);
 
   return {
     participant,

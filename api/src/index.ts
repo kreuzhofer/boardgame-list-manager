@@ -15,12 +15,12 @@ import eventRoutes from './routes/event.routes';
 import webhookRoutes from './routes/webhook.routes';
 import donationRoutes from './routes/donation.routes';
 import magicLinkRoutes from './routes/magicLink.routes';
-import { rejectStaleEventToken } from './middleware/event-auth.middleware';
 import { bggCache } from './services';
 import { config } from './config';
 import { prisma } from './db/prisma';
 import { ensureDefaultAdmin, InsecureDefaultAdminError } from './services/defaultAdmin.service';
 import { eventService } from './services/event.service';
+import { redactUrl } from './utils/redactUrl';
 import { initEmailService, isSmtpReady } from './services/email.service';
 
 // Surface async failures that escape route handlers. Without these, a
@@ -54,7 +54,7 @@ app.use(express.json({
 
 // Request logging for debugging
 app.use((req, _res, next) => {
-  console.log(`${new Date().toISOString()} ${req.method} ${req.url} from ${req.headers.origin || 'no-origin'}`);
+  console.log(`${new Date().toISOString()} ${req.method} ${redactUrl(req.url)} from ${req.headers.origin || 'no-origin'}`);
   next();
 });
 
@@ -65,12 +65,12 @@ app.use('/api/auth', magicLinkRoutes);
 app.use('/api/bgg', bggRoutes);
 app.use('/api/sse/admin', adminSseRoutes);
 app.use('/api/sse', sseRoutes);
-app.use('/api/games', rejectStaleEventToken, gameRoutes);
+app.use('/api/games', gameRoutes);
 app.use('/api/sessions', sessionRoutes);
-app.use('/api/statistics', rejectStaleEventToken, statisticsRoutes);
-app.use('/api/thumbnails', rejectStaleEventToken, thumbnailRoutes);
-app.use('/api/participants', rejectStaleEventToken, participantRoutes);
-app.use('/api/users', rejectStaleEventToken, participantRoutes);
+app.use('/api/statistics', statisticsRoutes);
+app.use('/api/thumbnails', thumbnailRoutes);
+app.use('/api/participants', participantRoutes);
+app.use('/api/users', participantRoutes);
 app.use('/api/events', eventRoutes);
 app.use('/api/webhooks', webhookRoutes);
 app.use('/api/donations', donationRoutes);

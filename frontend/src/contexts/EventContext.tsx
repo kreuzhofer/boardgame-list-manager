@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
-import { eventsApi, setActiveEventSlug } from '../api/client';
+import { eventsApi, getActiveEventSlug, setActiveEventSlug } from '../api/client';
 import type { EventPublicInfo, EventStatus } from '../types/event';
 
 interface EventContextValue {
@@ -85,7 +85,10 @@ export function EventProvider({ slug, children }: EventProviderProps) {
     resolve();
     return () => {
       cancelled = true;
-      setActiveEventSlug(undefined);
+      // When switching events, the new slug is already set at this point
+      if (getActiveEventSlug() === slug) {
+        setActiveEventSlug(undefined);
+      }
     };
   }, [slug]);
 

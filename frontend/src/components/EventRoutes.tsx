@@ -16,7 +16,7 @@ import { useState, useCallback } from 'react';
 function EventContent() {
   const { slug, eventName, startsAt, location: eventLocation, effectiveStatus, loading, error } = useEvent();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const { participant, isLoading, setParticipant, clearParticipant } = useParticipant(slug);
+  const { participant, isLoading, setParticipant, clearParticipant } = useParticipant(slug, isAuthenticated);
   const { account } = useAuth();
   // Account-authed users have a 1:1 binding between their Account and
   // the per-event User row (auto-resolved on verify), so switching to

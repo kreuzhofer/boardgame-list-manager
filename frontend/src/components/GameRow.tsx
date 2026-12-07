@@ -269,7 +269,7 @@ export function GameRow({
       </td>
 
       {/* Game Name with Status Badge and Owner */}
-      <td className="w-[30%] 2xl:w-[33%] p-0">
+      <td className="w-[26%] xl:w-[30%] 2xl:w-[33%] p-0">
         <div className="px-4 py-3" style={collapseStyle}>
           <div className="flex flex-col gap-1">
             <span className="font-medium text-ink">{game.name}</span>
@@ -292,8 +292,8 @@ export function GameRow({
       </td>
 
       {/* Bringers (Bringt mit) - Requirement 3.9, 4.6 */}
-      <td className="w-[17%] 2xl:w-[19%] p-0">
-        <div className="px-4 py-3" style={collapseStyle}>
+      <td className="w-[19%] xl:w-[17%] 2xl:w-[19%] p-0">
+        <div className="px-2 xl:px-4 py-3" style={collapseStyle}>
           <BringerList 
             bringers={game.bringers} 
             currentParticipantId={currentParticipantId} 
@@ -306,8 +306,8 @@ export function GameRow({
       </td>
 
       {/* Players (Mitspieler) - Requirement 3.9 */}
-      <td className="w-[17%] 2xl:w-[19%] p-0">
-        <div className="px-4 py-3" style={collapseStyle}>
+      <td className="w-[19%] xl:w-[17%] 2xl:w-[19%] p-0">
+        <div className="px-2 xl:px-4 py-3" style={collapseStyle}>
           <PlayerList 
             players={game.players} 
             currentParticipantId={currentParticipantId} 

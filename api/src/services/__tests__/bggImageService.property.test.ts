@@ -203,10 +203,13 @@ describe('BggImageService Property Tests', () => {
             const beforeMarker = !service.hasNoImageMarker(bggId);
             
             // Create marker
-            createNoImageMarker(tempDir, bggId);
+            const marker = createNoImageMarker(tempDir, bggId);
             
             // Now should have marker
             const afterMarker = service.hasNoImageMarker(bggId);
+            
+            // The runs share tempDir and can draw the same ID twice
+            fs.unlinkSync(marker);
             
             return beforeMarker && afterMarker;
           }

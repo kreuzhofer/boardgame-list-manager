@@ -65,6 +65,16 @@ export const removeEventToken = (slug?: string): void => {
   localStorage.removeItem(eventTokenKey(slug));
 };
 
+/** Fired on `window` after the server refused a stored event token. */
+export const EVENT_TOKEN_REJECTED = 'event-token-rejected';
+
+/** Drop a refused event token, unless it was replaced in the meantime. */
+function dropRejectedEventToken(rejectedToken: string, slug?: string): void {
+  if (getEventToken(slug) !== rejectedToken) return;
+  removeEventToken(slug);
+  window.dispatchEvent(new Event(EVENT_TOKEN_REJECTED));
+}
+
 /**
  * Drop every per-event session artefact in localStorage — event JWTs
  * (`boardgame_event_token:*`) and cached participant IDs
@@ -143,9 +153,12 @@ async function fetchApi<T>(
   }
 
   // Attach event token as fallback when no account token is present
+  const eventSlug = activeEventSlug;
+  let sentEventToken: string | null = null;
   if (!(defaultHeaders as Record<string, string>)['Authorization']) {
-    const eventToken = getEventToken(activeEventSlug);
+    const eventToken = getEventToken(eventSlug);
     if (eventToken) {
+      sentEventToken = eventToken;
       (defaultHeaders as Record<string, string>)['Authorization'] = `Bearer ${eventToken}`;
     }
   }
@@ -164,6 +177,10 @@ async function fetchApi<T>(
       errorData = await response.json();
     } catch {
       // Response is not JSON
+    }
+
+    if (response.status === 401 && errorData?.error === 'INVALID_EVENT_TOKEN' && sentEventToken) {
+      dropRejectedEventToken(sentEventToken, eventSlug);
     }
 
     // Handle account API error format

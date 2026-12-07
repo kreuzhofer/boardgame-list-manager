@@ -55,6 +55,9 @@ COPY templates ./templates
 COPY docker-entrypoint.sh ./
 RUN chmod +x docker-entrypoint.sh
 
+# Turns on the startup checks for JWT_SECRET and the first admin login
+ENV NODE_ENV=production
+
 # Expose port
 EXPOSE 3006
 

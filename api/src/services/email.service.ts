@@ -240,6 +240,11 @@ export async function sendTemplatedEmail(args: SendTemplatedEmailArgs): Promise<
         preserveImportant: true,
         preserveMediaQueries: true,
         preserveFontFaces: true,
+        // Keep the templates' own table attributes: juice would turn the card's
+        // width="560" into "100%", and Outlook desktop ignores max-width.
+        applyWidthAttributes: false,
+        applyHeightAttributes: false,
+        applyAttributesTableElements: false,
       })
     : rawHtml;
   const text = layoutTxt({ ...ctx, subject, body: bodyTxt, footer: footerTxt });

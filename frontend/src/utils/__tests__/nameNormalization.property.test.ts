@@ -137,7 +137,7 @@ describe('tokenize', () => {
     it('returns empty array for empty or whitespace-only strings', () => {
       fc.assert(
         fc.property(
-          fc.stringOf(fc.constantFrom(' ', '\t', '\n', '')),
+          fc.string({ unit: fc.constantFrom(' ', '\t', '\n', '') }),
           (whitespace) => {
             const result = tokenize(whitespace);
             expect(result).toEqual([]);

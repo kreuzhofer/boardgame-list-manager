@@ -2,9 +2,9 @@ import dotenv from 'dotenv';
 import path from 'path';
 
 // Load from root .env for local development
-dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
+dotenv.config({ path: path.resolve(__dirname, '../../../.env'), quiet: true });
 // Also try local .env if exists
-dotenv.config();
+dotenv.config({ quiet: true });
 
 const BGG_API_MIN_INTERVAL_FLOOR_MS = 1000;
 

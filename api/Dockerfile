@@ -36,7 +36,8 @@ COPY prisma ./prisma/
 RUN npm ci --only=production --ignore-scripts
 
 # Install Prisma CLI for migrations (needed at runtime for migrate deploy)
-RUN npm install prisma
+# Same version as @prisma/client: unpinned, npm could pick a newer major
+RUN npm install prisma@5.22.0
 
 # Generate Prisma client in production
 RUN npx prisma generate

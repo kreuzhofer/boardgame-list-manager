@@ -80,7 +80,7 @@ export function SearchFilters({
   const [myGamesOnly, setMyGamesOnly] = useState(initialValues.myGamesOnly ?? false);
   
   // Mobile: collapsible advanced filters
-  const [showFilterBar, setShowFilterBar] = useState(false);
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
 
   // Handle name search input change
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -118,7 +118,7 @@ export function SearchFilters({
   };
 
   // Count active advanced filters for badge
-  const activeFilterBar = [
+  const activeAdvancedFilters = [
     playerQuery,
     bringerQuery,
   ].filter(Boolean).length;
@@ -193,26 +193,26 @@ export function SearchFilters({
       <div className="lg:hidden">
         <button
           type="button"
-          onClick={() => setShowFilterBar(!showFilterBar)}
+          onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
           className="w-full flex items-center justify-between px-4 py-2.5 text-sm font-medium text-ink-soft bg-paper-lo rounded-lg hover:bg-paper-lo transition-colors min-h-[44px]"
-          aria-expanded={showFilterBar}
+          aria-expanded={showAdvancedFilters}
         >
           <span className="flex items-center gap-2">
             <FilterIcon className="w-4 h-4" />
             Erweiterte Filter
-            {activeFilterBar > 0 && (
+            {activeAdvancedFilters > 0 && (
               <span className="bg-plum text-white text-xs px-2 py-0.5 rounded-full">
-                {activeFilterBar}
+                {activeAdvancedFilters}
               </span>
             )}
           </span>
-          <ChevronIcon className={`w-4 h-4 transition-transform ${showFilterBar ? 'rotate-180' : ''}`} />
+          <ChevronIcon className={`w-4 h-4 transition-transform ${showAdvancedFilters ? 'rotate-180' : ''}`} />
         </button>
       </div>
 
       {/* Advanced search boxes - always visible on desktop, collapsible on mobile */}
       <div className={`grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-rule ${
-        showFilterBar ? 'block' : 'hidden lg:grid'
+        showAdvancedFilters ? 'block' : 'hidden lg:grid'
       }`}>
         {/* Player search box (Requirement 5.5) */}
         <div>

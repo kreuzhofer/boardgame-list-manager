@@ -3,7 +3,7 @@ import { Request, Response, NextFunction } from 'express';
 import { AccountErrorCodes, AccountErrorMessages, AccountResponse, TokenPayload } from '../../types/account';
 
 // Mock SessionService
-const mockValidateToken = jest.fn<() => Promise<TokenPayload | null>>();
+const mockValidateToken = jest.fn<(token: string) => Promise<TokenPayload | null>>();
 jest.mock('../../services/session.service', () => ({
   SessionService: jest.fn().mockImplementation(() => ({
     validateToken: mockValidateToken,
@@ -11,7 +11,7 @@ jest.mock('../../services/session.service', () => ({
 }));
 
 // Mock AccountService
-const mockGetById = jest.fn<() => Promise<AccountResponse | null>>();
+const mockGetById = jest.fn<(accountId: string) => Promise<AccountResponse | null>>();
 jest.mock('../../services/account.service', () => ({
   AccountService: jest.fn().mockImplementation(() => ({
     getById: mockGetById,
@@ -40,6 +40,7 @@ function createMockRes() {
 const validAccount: AccountResponse = {
   id: 'acc-123',
   email: 'test@example.com',
+  displayName: null,
   role: 'account_owner',
   status: 'active',
   createdAt: new Date(),

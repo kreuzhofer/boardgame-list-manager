@@ -5,8 +5,9 @@
  */
 
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { GameRow } from '../GameRow';
+import { openBggPage } from '../BggModal';
 import type { Game } from '../../types';
 
 vi.mock('../ToastProvider', () => ({
@@ -89,10 +90,10 @@ describe('GameRow BggRatingBadge Integration', () => {
       // When there's no rating, the BGG button with rating badge is not shown
       // But the thumbnail should still be rendered (via LazyBggImage)
       expect(screen.getByTestId('lazy-bgg-image-container')).toBeInTheDocument();
-      expect(screen.queryByTitle(/BGG Bewertung/)).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /BoardGameGeek Bewertung/ })).not.toBeInTheDocument();
     });
 
-    it('should not render BggRatingBadge when game has no bggId', () => {
+    it('should show the rating without a BGG link when game has no bggId', () => {
       const game = createMockGame({
         bggId: null,
         bggRating: 7.5,
@@ -100,9 +101,8 @@ describe('GameRow BggRatingBadge Integration', () => {
 
       renderGameRow(game);
 
-      // No BGG button means no rating badge either
-      expect(screen.queryByText('BGG')).not.toBeInTheDocument();
-      expect(screen.queryByText('7.5')).not.toBeInTheDocument();
+      expect(screen.getByText('7.5')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /BoardGameGeek Bewertung/ })).not.toBeInTheDocument();
     });
   });
 
@@ -118,7 +118,7 @@ describe('GameRow BggRatingBadge Integration', () => {
       expect(screen.getByText('8.0')).toBeInTheDocument();
     });
 
-    it('should display German tooltip', () => {
+    it('should open the BGG page from the rating', () => {
       const game = createMockGame({
         bggId: 123,
         bggRating: 7.5,
@@ -126,7 +126,11 @@ describe('GameRow BggRatingBadge Integration', () => {
 
       renderGameRow(game);
 
-      expect(screen.getByTitle('BGG Bewertung: 7.5')).toBeInTheDocument();
+      const rating = screen.getByRole('button', { name: 'BoardGameGeek Bewertung 7.5 – Seite öffnen' });
+      expect(rating).toHaveAttribute('title', 'BoardGameGeek Seite öffnen (neuer Tab)');
+
+      fireEvent.click(rating);
+      expect(openBggPage).toHaveBeenCalledWith(123);
     });
   });
 });

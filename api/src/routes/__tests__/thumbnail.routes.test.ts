@@ -32,9 +32,13 @@ jest.mock('../../repositories', () => ({
   },
 }));
 
-// Mock resolveEventId to avoid DB access
-jest.mock('../../middleware/event.middleware', () => ({
-  resolveEventId: jest.fn().mockResolvedValue('test-event-id'),
+// Mock the event lookups to avoid DB access; the event middleware itself is real
+const mockGetEventById = jest.fn();
+jest.mock('../../services/event.service', () => ({
+  eventService: {
+    getDefaultEventId: async () => 'test-event-id',
+    getEventById: mockGetEventById,
+  },
 }));
 
 import thumbnailRoutes from '../thumbnail.routes';
@@ -49,7 +53,8 @@ describe('Thumbnail Routes', () => {
   });
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    jest.resetAllMocks();
+    mockGetEventById.mockResolvedValue({ id: 'test-event-id', status: 'active' });
     tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'thumbnail-test-'));
   });
 
@@ -151,6 +156,23 @@ describe('Thumbnail Routes', () => {
         .expect(400);
 
       expect(response.body.error.code).toBe('INVALID_FILE_TYPE');
+    });
+
+    it('should return 403 and store nothing when the event is archived', async () => {
+      mockGetEventById.mockResolvedValue({ id: 'test-event-id', status: 'archived' });
+      mockFindById.mockResolvedValue({ id: gameId, ownerId: participantId, bggId: null });
+
+      const response = await request(app)
+        .post(`/api/thumbnails/${gameId}`)
+        .set('x-participant-id', participantId)
+        .attach('thumbnail', Buffer.from([0xFF, 0xD8, 0xFF, 0xE0]), {
+          filename: 'test.jpg',
+          contentType: 'image/jpeg',
+        })
+        .expect(403);
+
+      expect(response.body.error.code).toBe('EVENT_ARCHIVED');
+      expect(mockStoreThumbnail).not.toHaveBeenCalled();
     });
 
     it('should successfully upload thumbnail for valid request', async () => {

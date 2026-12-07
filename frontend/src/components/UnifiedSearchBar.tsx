@@ -345,7 +345,7 @@ export function UnifiedSearchBar({
     <form onSubmit={handleSubmit}>
       <div className="flex flex-col gap-4">
         {/* Search input with dropdown */}
-        <div ref={containerRef} className="relative md:max-w-xl">
+        <div ref={containerRef} className="relative">
           <label htmlFor="unified-search-input" className="sr-only">
             Spiel suchen oder hinzufügen
           </label>
@@ -403,7 +403,7 @@ export function UnifiedSearchBar({
                   placeholder={
                     isPhone
                       ? 'Spiel suchen oder hinzufügen'
-                      : 'Tippe einen Spielnamen — wir suchen in der Liste & bei BoardGameGeek…'
+                      : 'In der Liste und bei BoardGameGeek suchen…'
                   }
                   disabled={isSubmitting}
                   autoComplete="off"

@@ -1,5 +1,6 @@
 /**
  * Integration tests for BGG import and enrichment routes
+ * Runs the real auth middleware on top of mocked session/account lookups.
  * 
  * Requirements: 3.1, 6.1, 6a.1
  */
@@ -15,11 +16,26 @@ const app = express();
 app.use(express.json());
 app.use('/api/bgg', bggRoutes);
 
+const mockValidateToken = jest.fn();
+jest.mock('../../services/session.service', () => ({
+  SessionService: jest.fn().mockImplementation(() => ({
+    validateToken: (...args: unknown[]) => mockValidateToken(...args),
+  })),
+}));
+
+const mockGetById = jest.fn();
+jest.mock('../../services/account.service', () => ({
+  AccountService: jest.fn().mockImplementation(() => ({
+    getById: (...args: unknown[]) => mockGetById(...args),
+  })),
+}));
+
 // Mock the services
 jest.mock('../../services/bggImportService', () => ({
   bggImportService: {
     startImport: jest.fn(),
     getStatus: jest.fn(),
+    stopImport: jest.fn(),
   },
 }));
 
@@ -42,9 +58,57 @@ jest.mock('../../lib/prisma', () => ({
 
 import { prisma } from '../../lib/prisma';
 
+function signInAs(role: 'admin' | 'account_owner') {
+  mockValidateToken.mockResolvedValue({ accountId: 'acc-1', sessionId: 'sess-1' });
+  mockGetById.mockResolvedValue({ id: 'acc-1', role, status: 'active' });
+}
+
+type Method = 'get' | 'post' | 'delete';
+const send = (method: Method, url: string) =>
+  request(app)[method](url).set('Authorization', 'Bearer test-token');
+
+describe('BGG admin routes: access', () => {
+  const adminRoutes: [Method, string][] = [
+    ['post', '/api/bgg/import'],
+    ['get', '/api/bgg/import/status'],
+    ['delete', '/api/bgg/import'],
+    ['post', '/api/bgg/enrich'],
+    ['get', '/api/bgg/enrich/status'],
+    ['post', '/api/bgg/enrich/123'],
+    ['delete', '/api/bgg/enrich'],
+  ];
+
+  const expectNoServiceCall = () => {
+    for (const fn of [...Object.values(bggImportService), ...Object.values(bggEnrichmentService)]) {
+      expect(fn).not.toHaveBeenCalled();
+    }
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it.each(adminRoutes)('%s %s rejects requests without a login', async (method, url) => {
+    const response = await request(app)[method](url);
+
+    expect(response.status).toBe(401);
+    expectNoServiceCall();
+  });
+
+  it.each(adminRoutes)('%s %s rejects non-admin accounts', async (method, url) => {
+    signInAs('account_owner');
+
+    const response = await send(method, url);
+
+    expect(response.status).toBe(403);
+    expectNoServiceCall();
+  });
+});
+
 describe('BGG Import Routes', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    signInAs('admin');
   });
 
   describe('POST /api/bgg/import', () => {
@@ -54,7 +118,7 @@ describe('BGG Import Routes', () => {
         message: 'Import started',
       });
 
-      const response = await request(app).post('/api/bgg/import');
+      const response = await send('post', '/api/bgg/import');
 
       expect(response.status).toBe(202);
       expect(response.body.message).toBe('Import started');
@@ -66,7 +130,7 @@ describe('BGG Import Routes', () => {
         message: 'Import already in progress',
       });
 
-      const response = await request(app).post('/api/bgg/import');
+      const response = await send('post', '/api/bgg/import');
 
       expect(response.status).toBe(409);
       expect(response.body.error.code).toBe('IMPORT_IN_PROGRESS');
@@ -86,7 +150,7 @@ describe('BGG Import Routes', () => {
 
       (bggImportService.getStatus as jest.Mock).mockReturnValue(mockStatus);
 
-      const response = await request(app).get('/api/bgg/import/status');
+      const response = await send('get', '/api/bgg/import/status');
 
       expect(response.status).toBe(200);
       expect(response.body.running).toBe(true);
@@ -106,7 +170,7 @@ describe('BGG Import Routes', () => {
 
       (bggImportService.getStatus as jest.Mock).mockReturnValue(mockStatus);
 
-      const response = await request(app).get('/api/bgg/import/status');
+      const response = await send('get', '/api/bgg/import/status');
 
       expect(response.status).toBe(200);
       expect(response.body.running).toBe(false);
@@ -118,6 +182,7 @@ describe('BGG Import Routes', () => {
 describe('BGG Enrichment Routes', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    signInAs('admin');
   });
 
   describe('POST /api/bgg/enrich', () => {
@@ -127,7 +192,7 @@ describe('BGG Enrichment Routes', () => {
         message: 'Bulk enrichment started',
       });
 
-      const response = await request(app).post('/api/bgg/enrich');
+      const response = await send('post', '/api/bgg/enrich');
 
       expect(response.status).toBe(202);
       expect(response.body.message).toBe('Bulk enrichment started');
@@ -139,7 +204,7 @@ describe('BGG Enrichment Routes', () => {
         message: 'Bulk enrichment already in progress',
       });
 
-      const response = await request(app).post('/api/bgg/enrich');
+      const response = await send('post', '/api/bgg/enrich');
 
       expect(response.status).toBe(409);
       expect(response.body.error.code).toBe('ENRICHMENT_IN_PROGRESS');
@@ -161,7 +226,7 @@ describe('BGG Enrichment Routes', () => {
 
       (bggEnrichmentService.getBulkStatus as jest.Mock).mockReturnValue(mockStatus);
 
-      const response = await request(app).get('/api/bgg/enrich/status');
+      const response = await send('get', '/api/bgg/enrich/status');
 
       expect(response.status).toBe(200);
       expect(response.body.running).toBe(true);
@@ -187,7 +252,7 @@ describe('BGG Enrichment Routes', () => {
 
       (bggEnrichmentService.enrichGame as jest.Mock).mockResolvedValue(mockEnrichmentData);
 
-      const response = await request(app).post('/api/bgg/enrich/123');
+      const response = await send('post', '/api/bgg/enrich/123');
 
       expect(response.status).toBe(200);
       expect(response.body.primaryName).toBe('Test Game');
@@ -199,7 +264,7 @@ describe('BGG Enrichment Routes', () => {
         new Error('Game with BGG ID 999999 not found')
       );
 
-      const response = await request(app).post('/api/bgg/enrich/999999');
+      const response = await send('post', '/api/bgg/enrich/999999');
 
       expect(response.status).toBe(404);
       expect(response.body.error.code).toBe('GAME_NOT_FOUND');
@@ -210,14 +275,14 @@ describe('BGG Enrichment Routes', () => {
         new Error('Failed to fetch BGG page: 503 Service Unavailable')
       );
 
-      const response = await request(app).post('/api/bgg/enrich/123');
+      const response = await send('post', '/api/bgg/enrich/123');
 
       expect(response.status).toBe(500);
       expect(response.body.error.code).toBe('INTERNAL_ERROR');
     });
 
     it('should return 400 for invalid bggId', async () => {
-      const response = await request(app).post('/api/bgg/enrich/invalid');
+      const response = await send('post', '/api/bgg/enrich/invalid');
 
       expect(response.status).toBe(400);
       expect(response.body.error.code).toBe('INVALID_BGG_ID');
@@ -237,7 +302,7 @@ describe('BGG Enrichment Routes', () => {
         mechanics: [],
       });
 
-      await request(app).post('/api/bgg/enrich/123?force=true');
+      await send('post', '/api/bgg/enrich/123?force=true');
 
       expect(bggEnrichmentService.enrichGame).toHaveBeenCalledWith(123, true);
     });
@@ -262,7 +327,7 @@ describe('BGG Enrichment Routes', () => {
         status: mockStatus,
       });
 
-      const response = await request(app).delete('/api/bgg/enrich');
+      const response = await send('delete', '/api/bgg/enrich');
 
       expect(response.status).toBe(200);
       expect(response.body.stopped).toBe(true);
@@ -284,7 +349,7 @@ describe('BGG Enrichment Routes', () => {
         },
       });
 
-      const response = await request(app).delete('/api/bgg/enrich');
+      const response = await send('delete', '/api/bgg/enrich');
 
       expect(response.status).toBe(409);
       expect(response.body.error.code).toBe('NO_ENRICHMENT_RUNNING');

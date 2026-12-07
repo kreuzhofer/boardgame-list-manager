@@ -50,7 +50,7 @@ describe('Account Routes Integration Tests', () => {
       expect(response.status).toBe(201);
       expect(response.body.account).toBeDefined();
       expect(response.body.account.email).toBe(testEmail);
-      expect(response.body.account.role).toBe('account_owner');
+      expect(response.body.account.role).toBe('player');
       expect(response.body.account.status).toBe('active');
       expect(response.body.message).toContain('erfolgreich');
     });

@@ -70,7 +70,7 @@ describe('AccountService', () => {
       testAccountIds.push(account.id);
 
       expect(account.email).toBe(email.toLowerCase());
-      expect(account.role).toBe('account_owner');
+      expect(account.role).toBe('player');
       expect(account.status).toBe('active');
       expect(account.id).toBeDefined();
     });

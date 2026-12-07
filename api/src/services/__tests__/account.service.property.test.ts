@@ -145,7 +145,7 @@ describe('AccountService Property Tests', () => {
   describe('Property 7: New Account Default Values', () => {
     /**
      * **Validates: Requirements 1.4, 5.2**
-     * New accounts always have role=account_owner, status=active
+     * New accounts always have role=player, status=active
      */
     const testAccountIds: string[] = [];
 
@@ -158,7 +158,7 @@ describe('AccountService Property Tests', () => {
       }
     });
 
-    it('new accounts have role=account_owner and status=active', async () => {
+    it('new accounts have role=player and status=active', async () => {
       await fc.assert(
         fc.asyncProperty(
           testEmailArbitrary(),
@@ -168,7 +168,7 @@ describe('AccountService Property Tests', () => {
               const account = await accountService.register({ email, password });
               testAccountIds.push(account.id);
 
-              return account.role === 'account_owner' && account.status === 'active';
+              return account.role === 'player' && account.status === 'active';
             } catch (error) {
               // Email might already exist from previous test run
               if ((error as Error).message.includes('bereits registriert')) {

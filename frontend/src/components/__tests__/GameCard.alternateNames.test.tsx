@@ -22,13 +22,6 @@ vi.mock('../NeuheitSticker', () => ({
   NeuheitSticker: () => <div data-testid="neuheit-sticker" />,
 }));
 
-// Mock BggRatingBadge
-vi.mock('../BggRatingBadge', () => ({
-  BggRatingBadge: ({ rating }: { rating: number }) => (
-    <div data-testid="bgg-rating-badge">{rating}</div>
-  ),
-}));
-
 // Mock HelpBubble
 vi.mock('../HelpBubble', () => ({
   HelpBubble: () => null,

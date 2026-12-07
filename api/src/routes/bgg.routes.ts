@@ -354,7 +354,7 @@ router.get('/enrich/status', requireAuth, requireAdmin, async (_req: Request, re
 
 /**
  * POST /api/bgg/enrich/:bggId
- * Enrich a single game.
+ * Enrich a single game. Admin only: every call can cost a BGG API request.
  * 
  * Path parameters:
  *   - bggId: BoardGameGeek game ID (numeric)
@@ -366,7 +366,7 @@ router.get('/enrich/status', requireAuth, requireAdmin, async (_req: Request, re
  * 
  * Requirements: 6.1, 6.2, 6.4, 6.5
  */
-router.post('/enrich/:bggId', async (req: Request, res: Response) => {
+router.post('/enrich/:bggId', requireAuth, requireAdmin, async (req: Request, res: Response) => {
   try {
     const { bggId } = req.params;
     const force = req.query.force === 'true';

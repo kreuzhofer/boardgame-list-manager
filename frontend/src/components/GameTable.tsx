@@ -44,6 +44,9 @@ interface GameTableProps {
   totalGamesCount?: number;
   /** Total number of hidden games (for header count display) */
   hiddenCount?: number;
+  /** Names of the active filters; while there are any, the header counts the games shown */
+  activeFilterLabels?: string[];
+  onResetFilters?: () => void;
   /** Whether the hidden-only filter is active */
   hiddenOnly?: boolean;
   /** Thumbnail timestamps for cache-busting (gameId -> timestamp) */
@@ -72,6 +75,8 @@ export function GameTable({
   highlightedGameIds,
   totalGamesCount,
   hiddenCount = 0,
+  activeFilterLabels = [],
+  onResetFilters,
   hiddenOnly = false,
   thumbnailTimestamps,
   canManageGames = false,
@@ -121,6 +126,23 @@ export function GameTable({
     // Check if there are games but none match the filter
     const hasGamesButNoMatch = totalGamesCount !== undefined && totalGamesCount > 0;
     
+    if (hasGamesButNoMatch && activeFilterLabels.length > 0) {
+      return (
+        <div className="bg-paper-hi rounded-lg shadow p-8 text-center">
+          <p className="text-ink-soft break-words">Kein Spiel passt zu: {activeFilterLabels.join(', ')}</p>
+          {onResetFilters && (
+            <button
+              type="button"
+              onClick={onResetFilters}
+              className="min-h-[44px] mt-1 px-1 text-sm font-semibold text-blush-deep underline"
+            >
+              Zurücksetzen
+            </button>
+          )}
+        </div>
+      );
+    }
+
     return (
       <div className="bg-paper-hi rounded-lg shadow p-8 text-center">
         <p className="text-ink-mute text-lg">
@@ -198,12 +220,15 @@ export function GameTable({
   };
 
   const totalCount = totalGamesCount ?? games.length;
-  const showHiddenInfo = hiddenCount > 0;
-  const countLabel = hiddenOnly
-    ? `${games.length} ${games.length === 1 ? 'Spiel' : 'Spiele'} ausgeblendet von ${totalCount}`
-    : showHiddenInfo
-      ? `${totalCount} ${totalCount === 1 ? 'Spiel' : 'Spiele'} (${hiddenCount} ausgeblendet)`
-      : `${totalCount} ${totalCount === 1 ? 'Spiel' : 'Spiele'}`;
+  const countGames = (count: number) => `${count} ${count === 1 ? 'Spiel' : 'Spiele'}`;
+  let countLabel = countGames(totalCount);
+  if (hiddenOnly) {
+    countLabel = `${countGames(games.length)} ausgeblendet von ${totalCount}`;
+  } else if (activeFilterLabels.length > 0) {
+    countLabel = countGames(games.length);
+  } else if (hiddenCount > 0) {
+    countLabel = `${countGames(totalCount)} (${hiddenCount} ausgeblendet)`;
+  }
 
   return (
     <div className="bg-paper-hi rounded-lg shadow overflow-hidden">
@@ -219,8 +244,9 @@ export function GameTable({
             />
             <SortButton label="Name" targetKey="name" />
           </div>
-          <span className="text-sm text-ink-mute">
-            {countLabel}
+          {/* Short on purpose: the hidden count is on the "Ausgeblendet" filter */}
+          <span className="text-sm text-ink-mute whitespace-nowrap">
+            {countGames(games.length)}
           </span>
         </div>
 

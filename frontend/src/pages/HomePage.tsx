@@ -5,9 +5,8 @@
  * 
  * Updated for unified search feature (Spec 006):
  * - Replaced AddGameForm and SearchFilters name search with UnifiedSearchBar
- * - Added AdvancedFilters for player/bringer search
  * - Added game highlighting based on search query
- * - Kept Wunsch and Meine Spiele toggles visible
+ * - All other filters live in FilterBar
  * 
  * Updated for Spec 007:
  * - Removed Statistics component (moved to dedicated StatisticsPage)
@@ -17,15 +16,14 @@ import { useState, useEffect, useCallback } from 'react';
 import { gamesApi, participantsApi, ApiError } from '../api/client';
 import { GameTable } from '../components/GameTable';
 import { UnifiedSearchBar } from '../components/UnifiedSearchBar';
-import { AdvancedFilters } from '../components/AdvancedFilters';
+import { FilterBar } from '../components/FilterBar';
 import { DeleteGameModal } from '../components/DeleteGameModal';
 import { HomeSidebar } from '../components/HomeSidebar';
-import { FilterPill } from '../components/FilterPill';
 import { useToast } from '../components/ToastProvider';
-import { useGameFilters, useSSE } from '../hooks';
+import { useGameFilters, useIsPhone, useSSE } from '../hooks';
 import { useAuth } from '../contexts/AuthContext';
 import { useEvent } from '../contexts/EventContext';
-import { getHighlightedGameIds, DEFAULT_SORT_ORDER, DEFAULT_SORT_KEY } from '../utils';
+import { describeActiveFilters, getHighlightedGameIds, DEFAULT_SORT_ORDER, DEFAULT_SORT_KEY } from '../utils';
 import type { Game, Participant, SSEEvent, GameCreatedEvent, ThumbnailUploadedEvent } from '../types';
 import type { SortOrder, SortKey } from '../utils';
 
@@ -52,6 +50,10 @@ export function HomePage({ participant }: HomePageProps) {
   
   // Clear trigger for UnifiedSearchBar (incremented to trigger clear)
   const [searchClearTrigger, setSearchClearTrigger] = useState(0);
+
+  // Phones start with the filters closed to leave the height to the list
+  const isPhone = useIsPhone();
+  const [filtersOpen, setFiltersOpen] = useState(!isPhone);
   
   // Delete modal state
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -74,15 +76,9 @@ export function HomePage({ participant }: HomePageProps) {
   const {
     filters,
     setNameQuery,
-    setPlayerQuery,
-    setBringerQuery,
-    setWunschOnly,
-    setMyGamesOnly,
-    setPlayerOnly,
     setHiddenOnly,
-    setPrototypeFilter,
+    updateFilters,
     filterGames,
-    hasActiveFilters,
     resetFilters,
   } = useGameFilters();
 
@@ -204,7 +200,8 @@ export function HomePage({ participant }: HomePageProps) {
   const handleResetFilters = useCallback(() => {
     resetFilters();
     setSearchClearTrigger(prev => prev + 1);
-  }, [resetFilters]);
+    if (isPhone) setFiltersOpen(false);
+  }, [resetFilters, isPhone]);
 
   const handleSortChange = useCallback((key: SortKey, order: SortOrder) => {
     setSortKey(key);
@@ -405,8 +402,6 @@ export function HomePage({ participant }: HomePageProps) {
     }));
   }, []);
 
-  const wishesCount = games.filter(g => g.bringers.length === 0).length;
-
   // Apply filters to games
   const filteredGames = filterGames(games, currentParticipantName);
   const hiddenCount = games.filter((game) => game.isHidden).length;
@@ -418,7 +413,7 @@ export function HomePage({ participant }: HomePageProps) {
   if (loading) {
     return (
       <>
-        <div className="sm:px-6 lg:px-14 py-6 lg:py-8">
+        <div className="sm:px-6 lg:px-14 md:py-6 lg:py-8">
           <div className="bg-paper-hi rounded-lg shadow p-8">
             <div className="flex items-center justify-center gap-3">
               <svg
@@ -453,7 +448,7 @@ export function HomePage({ participant }: HomePageProps) {
   if (error) {
     return (
       <>
-        <div className="sm:px-6 lg:px-14 py-6 lg:py-8">
+        <div className="sm:px-6 lg:px-14 md:py-6 lg:py-8">
           <div className="bg-blush-50 border border-blush rounded-lg p-6">
             <div className="flex items-start gap-3">
               <svg
@@ -488,16 +483,17 @@ export function HomePage({ participant }: HomePageProps) {
 
   return (
     <>
-      <div className={`sm:px-6 lg:px-14 py-6 lg:py-8 grid lg:grid-cols-[1fr_320px] gap-8 ${(hasActiveFilters || searchQuery) ? 'pb-20 sm:pb-0' : ''}`}>
-        <main className="space-y-6 min-w-0">
+      <div className="sm:px-6 lg:px-14 md:py-6 lg:py-8 grid lg:grid-cols-[1fr_320px] gap-8">
+        <main className="space-y-3 md:space-y-6 min-w-0">
           {/* Unified Search Bar - replaces AddGameForm and SearchFilters name search.
               Hidden entirely when the event is archived — no adds, no searches that
               would surface "add this game" CTAs. The search field also disappears,
-              which is a UX trade-off worth accepting (read-only events get the simpler
-              filter pills below for browsing). */}
+              which is a UX trade-off worth accepting (read-only events keep the
+              filter bar below for browsing). */}
           {participant && !isReadOnly && (
-            <div className="bg-paper-hi border-[1.5px] border-rule rounded-2xl p-5 shadow-sm">
-              <div className="wg-label text-plum mb-2">
+            <div className="md:bg-paper-hi md:border-[1.5px] md:border-rule md:rounded-2xl md:p-5 md:shadow-sm">
+              {/* Phones: the field's own hint says the same */}
+              <div className="hidden md:block wg-label text-plum mb-2">
                 Spiel suchen oder hinzufügen
               </div>
               <UnifiedSearchBar
@@ -519,70 +515,14 @@ export function HomePage({ participant }: HomePageProps) {
             </div>
           )}
 
-          {/* Filter pills */}
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="wg-label mr-2">Filter</span>
-            <FilterPill
-              label="Alle"
-              count={games.length}
-              active={!hasActiveFilters && !searchQuery}
-              onClick={handleResetFilters}
-              icon={<svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" /></svg>}
-            />
-            <FilterPill
-              label="Bringe ich mit"
-              count={games.filter(g => g.bringers.some(b => b.participant.id === currentParticipantId)).length}
-              active={filters.myGamesOnly}
-              onClick={() => setMyGamesOnly(!filters.myGamesOnly)}
-              icon={<img src="/package.svg?v=2" alt="" className="w-3.5 h-3.5" />}
-            />
-            <FilterPill
-              label="Spiele ich mit"
-              count={games.filter(g => g.players.some(p => p.participant.id === currentParticipantId)).length}
-              active={filters.playerOnly}
-              onClick={() => setPlayerOnly(!filters.playerOnly)}
-              icon={<img src="/meeple.svg" alt="" className="w-3.5 h-3.5" />}
-            />
-            <FilterPill
-              label="Wunsch"
-              count={wishesCount}
-              active={filters.wunschOnly}
-              onClick={() => setWunschOnly(!filters.wunschOnly)}
-              icon={<svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg>}
-            />
-            <FilterPill
-              label="Ausgeblendet"
-              count={hiddenCount}
-              active={filters.hiddenOnly}
-              onClick={() => setHiddenOnly(!filters.hiddenOnly)}
-              icon={<img src="/eye-off.svg?v=3" alt="" className="w-3.5 h-3.5" />}
-            />
-            <FilterPill
-              label="Prototyp"
-              count={games.filter(g => g.isPrototype).length}
-              active={filters.prototypeFilter === 'only'}
-              onClick={() => setPrototypeFilter(filters.prototypeFilter === 'only' ? 'all' : 'only')}
-            />
-
-            {(hasActiveFilters || searchQuery) && (
-              <button
-                type="button"
-                onClick={handleResetFilters}
-                className="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors min-h-[44px] bg-blush-50 text-blush-deep border-2 border-blush hover:bg-blush-50 ml-auto order-last"
-              >
-                Filter zurücksetzen
-              </button>
-            )}
-          </div>
-
-          {/* Advanced Filters - player and bringer search (Requirement 8.1-8.4) */}
-          <AdvancedFilters
-            onPlayerSearch={setPlayerQuery}
-            onBringerSearch={setBringerQuery}
-            initialValues={{
-              playerQuery: filters.playerQuery,
-              bringerQuery: filters.bringerQuery,
-            }}
+          <FilterBar
+            games={games}
+            filters={filters}
+            currentParticipantName={currentParticipantName}
+            open={filtersOpen}
+            onOpenChange={setFiltersOpen}
+            onChange={updateFilters}
+            onReset={handleResetFilters}
           />
 
           <GameTable
@@ -605,6 +545,8 @@ export function HomePage({ participant }: HomePageProps) {
             highlightedGameIds={highlightedGameIds}
             totalGamesCount={games.length}
             hiddenCount={hiddenCount}
+            activeFilterLabels={describeActiveFilters(filters)}
+            onResetFilters={handleResetFilters}
             hiddenOnly={filters.hiddenOnly}
             thumbnailTimestamps={thumbnailTimestamps}
             canManageGames={canManageGames && !isReadOnly}
@@ -625,18 +567,6 @@ export function HomePage({ participant }: HomePageProps) {
         playersCount={gameToDelete?.players.length ?? 0}
         bringersCount={gameToDelete?.bringers.length ?? 0}
       />
-
-      {(hasActiveFilters || searchQuery) && (
-        <div className="sm:hidden fixed bottom-4 left-4 right-4 z-40">
-          <button
-            type="button"
-            onClick={handleResetFilters}
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-sm font-medium transition-colors bg-blush-50 text-blush-deep border-2 border-blush hover:bg-blush-50 shadow-md"
-          >
-            Filter zurücksetzen
-          </button>
-        </div>
-      )}
     </>
   );
 }

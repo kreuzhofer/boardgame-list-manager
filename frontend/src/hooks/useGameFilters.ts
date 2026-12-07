@@ -36,6 +36,8 @@ export interface UseGameFiltersReturn {
   setHiddenOnly: (enabled: boolean) => void;
   /** Set the prototype filter */
   setPrototypeFilter: (filter: PrototypeFilter) => void;
+  /** Change several filters at once */
+  updateFilters: (patch: Partial<FilterState>) => void;
   /** Reset all filters to default state */
   resetFilters: () => void;
   /** Check if any filters are active */
@@ -113,6 +115,10 @@ export function useGameFilters(): UseGameFiltersReturn {
     setFilters((prev) => ({ ...prev, prototypeFilter: filter }));
   }, []);
 
+  const updateFilters = useCallback((patch: Partial<FilterState>) => {
+    setFilters((prev) => ({ ...prev, ...patch }));
+  }, []);
+
   const resetFilters = useCallback(() => {
     setFilters(DEFAULT_FILTER_STATE);
   }, []);
@@ -136,6 +142,7 @@ export function useGameFilters(): UseGameFiltersReturn {
     setPlayerOnly,
     setHiddenOnly,
     setPrototypeFilter,
+    updateFilters,
     resetFilters,
     hasActiveFilters: activeFilters,
     filterGames,

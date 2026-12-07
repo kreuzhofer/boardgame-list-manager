@@ -18,6 +18,8 @@ export type { UseGameFiltersReturn } from './useGameFilters';
 
 export { useBggSearch } from './useBggSearch';
 
+export { useIsPhone } from './useIsPhone';
+
 export { usePullToRefresh, isStandaloneMode } from './usePullToRefresh';
 
 export { useSSE, calculateBackoffDelay } from './useSSE';

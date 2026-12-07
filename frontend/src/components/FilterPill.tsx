@@ -1,36 +1,28 @@
-import type { FC, ReactNode } from 'react';
+import type { FC } from 'react';
 
 export interface FilterPillProps {
-  icon?: ReactNode;
   label: string;
+  /** Games the list would show with this filter. */
   count: number;
   active: boolean;
-  onClick?: () => void;
+  onClick: () => void;
 }
 
-export const FilterPill: FC<FilterPillProps> = ({ icon, label, count, active, onClick }) => {
+/** Disabled when it would empty the list; an active pill can always be switched off. */
+export const FilterPill: FC<FilterPillProps> = ({ label, count, active, onClick }) => {
   return (
-    <div className="min-h-[44px] flex items-center">
-      <button
-        onClick={onClick}
-        className={`inline-flex items-center gap-1.5 h-[34px] px-3 rounded-full font-sans text-xs font-bold border-[1.5px] transition-colors ${
-          active
-            ? 'bg-plum text-paper-hi border-plum'
-            : 'bg-paper-hi text-ink-soft border-rule hover:bg-paper-lo'
-        }`}
-      >
-        {icon && <span className="w-[13px] h-[13px]">{icon}</span>}
-        {label}
-        <span
-          className={`ml-0.5 px-1.5 rounded-full text-[11px] ${
-            active
-              ? 'bg-white/20 text-paper-hi'
-              : 'bg-paper text-ink-mute'
-          }`}
-        >
-          {count}
-        </span>
-      </button>
-    </div>
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      disabled={count === 0 && !active}
+      className={`inline-flex items-center gap-2 min-h-[44px] px-3 rounded-full font-sans text-sm font-semibold whitespace-nowrap border-[1.5px] transition-colors ${
+        active
+          ? 'bg-plum text-paper-hi border-plum'
+          : 'bg-paper-hi text-ink border-ink-mute/60 enabled:hover:bg-paper-lo disabled:bg-paper disabled:text-ink-mute disabled:border-rule disabled:cursor-default'
+      }`}
+    >
+      {label} <span className="text-[13px] font-medium">{count}</span>
+    </button>
   );
 };

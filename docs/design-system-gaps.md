@@ -99,11 +99,10 @@ Captured: 2026-04-26 against the v1 mockup.
 **Notes:** ours is more readable. Defer unless a stakeholder pushes for the dense version.
 
 ### 03-C · Mobile filter pills horizontal scroll vs wrap
-**Status:** 🟦 Open
-**Severity:** Low
+**Status:** ✅ Decided 2026-12-07
 **Mockup:** filter pills in a horizontally-scrolling row.
-**Current:** filter pills wrap to multiple lines.
-**Notes:** scrolling preserves the look but hides pills off-screen; wrap shows everything. Trade-off.
+**Current:** one filter bar that folds open, pills wrap. Closed at first on phones.
+**Notes:** scrolling hid pills off-screen. See `docs/superpowers/specs/2026-12-07-filter-bar-design.md`.
 
 ### 03-D · Mobile game card action buttons
 **Status:** 🟦 Open (depends on 02-A)

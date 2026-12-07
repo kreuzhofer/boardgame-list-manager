@@ -74,8 +74,8 @@ export function Header({
       className="bg-plum-deep text-paper-hi shadow-raised fixed left-0 right-0 z-50"
       style={{ top: 'var(--admin-bar-h, 0px)' }}
     >
-      <div className="container mx-auto px-4 py-3 sm:py-4">
-        <div className="flex items-center justify-between">
+      <div className="container mx-auto px-4 py-2 sm:py-4">
+        <div className="flex items-center justify-between min-h-10">
           {/* Brand: meeple-stack mark + wordmark + event subline */}
           <Link
             to={resolvePath('/')}

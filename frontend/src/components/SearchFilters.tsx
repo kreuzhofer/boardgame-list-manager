@@ -1,7 +1,7 @@
 /**
- * @deprecated This component has been replaced by UnifiedSearchBar + AdvancedFilters (Spec 006).
+ * @deprecated This component has been replaced by UnifiedSearchBar + FilterBar (Spec 006).
  * - Name search moved to UnifiedSearchBar
- * - Player/Bringer search moved to AdvancedFilters
+ * - Player/Bringer search moved to FilterBar
  * - Wunsch/Meine Spiele toggles moved to HomePage directly
  * Kept for reference only.
  * 
@@ -19,7 +19,7 @@
 import { useState } from 'react';
 
 /**
- * @deprecated Use UnifiedSearchBar + AdvancedFilters instead
+ * @deprecated Use UnifiedSearchBar + FilterBar instead
  */
 export interface SearchFiltersProps {
   /** Callback when name search query changes (Requirement 5.4) */
@@ -80,7 +80,7 @@ export function SearchFilters({
   const [myGamesOnly, setMyGamesOnly] = useState(initialValues.myGamesOnly ?? false);
   
   // Mobile: collapsible advanced filters
-  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
+  const [showFilterBar, setShowFilterBar] = useState(false);
 
   // Handle name search input change
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -118,7 +118,7 @@ export function SearchFilters({
   };
 
   // Count active advanced filters for badge
-  const activeAdvancedFilters = [
+  const activeFilterBar = [
     playerQuery,
     bringerQuery,
   ].filter(Boolean).length;
@@ -193,26 +193,26 @@ export function SearchFilters({
       <div className="lg:hidden">
         <button
           type="button"
-          onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
+          onClick={() => setShowFilterBar(!showFilterBar)}
           className="w-full flex items-center justify-between px-4 py-2.5 text-sm font-medium text-ink-soft bg-paper-lo rounded-lg hover:bg-paper-lo transition-colors min-h-[44px]"
-          aria-expanded={showAdvancedFilters}
+          aria-expanded={showFilterBar}
         >
           <span className="flex items-center gap-2">
             <FilterIcon className="w-4 h-4" />
             Erweiterte Filter
-            {activeAdvancedFilters > 0 && (
+            {activeFilterBar > 0 && (
               <span className="bg-plum text-white text-xs px-2 py-0.5 rounded-full">
-                {activeAdvancedFilters}
+                {activeFilterBar}
               </span>
             )}
           </span>
-          <ChevronIcon className={`w-4 h-4 transition-transform ${showAdvancedFilters ? 'rotate-180' : ''}`} />
+          <ChevronIcon className={`w-4 h-4 transition-transform ${showFilterBar ? 'rotate-180' : ''}`} />
         </button>
       </div>
 
       {/* Advanced search boxes - always visible on desktop, collapsible on mobile */}
       <div className={`grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-rule ${
-        showAdvancedFilters ? 'block' : 'hidden lg:grid'
+        showFilterBar ? 'block' : 'hidden lg:grid'
       }`}>
         {/* Player search box (Requirement 5.5) */}
         <div>

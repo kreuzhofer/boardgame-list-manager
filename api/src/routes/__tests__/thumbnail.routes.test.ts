@@ -36,12 +36,14 @@ jest.mock('../../repositories', () => ({
 const mockGetEventById = jest.fn();
 jest.mock('../../services/event.service', () => ({
   eventService: {
-    getDefaultEventId: async () => 'test-event-id',
     getEventById: mockGetEventById,
   },
 }));
 
+import { eventTokenService } from '../../services/event-token.service';
 import thumbnailRoutes from '../thumbnail.routes';
+
+const eventToken = eventTokenService.sign('test-event-id');
 
 describe('Thumbnail Routes', () => {
   let app: express.Application;
@@ -71,6 +73,7 @@ describe('Thumbnail Routes', () => {
     it('should return 400 when no participant ID header provided', async () => {
       const response = await request(app)
         .post(`/api/thumbnails/${gameId}`)
+        .set('x-event-token', eventToken)
         .attach('thumbnail', Buffer.from([0xFF, 0xD8, 0xFF, 0xE0]), 'test.jpg')
         .expect(400);
 
@@ -80,6 +83,7 @@ describe('Thumbnail Routes', () => {
     it('should return 400 when no file uploaded', async () => {
       const response = await request(app)
         .post(`/api/thumbnails/${gameId}`)
+        .set('x-event-token', eventToken)
         .set('x-participant-id', participantId)
         .expect(400);
 
@@ -91,6 +95,7 @@ describe('Thumbnail Routes', () => {
 
       const response = await request(app)
         .post(`/api/thumbnails/${gameId}`)
+        .set('x-event-token', eventToken)
         .set('x-participant-id', participantId)
         .attach('thumbnail', Buffer.from([0xFF, 0xD8, 0xFF, 0xE0]), {
           filename: 'test.jpg',
@@ -110,6 +115,7 @@ describe('Thumbnail Routes', () => {
 
       const response = await request(app)
         .post(`/api/thumbnails/${gameId}`)
+        .set('x-event-token', eventToken)
         .set('x-participant-id', participantId)
         .attach('thumbnail', Buffer.from([0xFF, 0xD8, 0xFF, 0xE0]), {
           filename: 'test.jpg',
@@ -129,6 +135,7 @@ describe('Thumbnail Routes', () => {
 
       const response = await request(app)
         .post(`/api/thumbnails/${gameId}`)
+        .set('x-event-token', eventToken)
         .set('x-participant-id', participantId)
         .attach('thumbnail', Buffer.from([0xFF, 0xD8, 0xFF, 0xE0]), {
           filename: 'test.jpg',
@@ -148,6 +155,7 @@ describe('Thumbnail Routes', () => {
 
       const response = await request(app)
         .post(`/api/thumbnails/${gameId}`)
+        .set('x-event-token', eventToken)
         .set('x-participant-id', participantId)
         .attach('thumbnail', Buffer.from('not an image'), {
           filename: 'test.txt',
@@ -164,6 +172,7 @@ describe('Thumbnail Routes', () => {
 
       const response = await request(app)
         .post(`/api/thumbnails/${gameId}`)
+        .set('x-event-token', eventToken)
         .set('x-participant-id', participantId)
         .attach('thumbnail', Buffer.from([0xFF, 0xD8, 0xFF, 0xE0]), {
           filename: 'test.jpg',
@@ -185,6 +194,7 @@ describe('Thumbnail Routes', () => {
 
       const response = await request(app)
         .post(`/api/thumbnails/${gameId}`)
+        .set('x-event-token', eventToken)
         .set('x-participant-id', participantId)
         .attach('thumbnail', Buffer.from([0xFF, 0xD8, 0xFF, 0xE0]), {
           filename: 'test.jpg',
@@ -206,6 +216,7 @@ describe('Thumbnail Routes', () => {
 
       const response = await request(app)
         .post(`/api/thumbnails/${gameId}`)
+        .set('x-event-token', eventToken)
         .set('x-participant-id', participantId)
         .attach('thumbnail', Buffer.from([0x89, 0x50, 0x4E, 0x47]), {
           filename: 'test.png',
@@ -226,6 +237,7 @@ describe('Thumbnail Routes', () => {
 
       const response = await request(app)
         .post(`/api/thumbnails/${gameId}`)
+        .set('x-event-token', eventToken)
         .set('x-participant-id', participantId)
         .attach('thumbnail', Buffer.from([0x52, 0x49, 0x46, 0x46]), {
           filename: 'test.webp',
@@ -246,6 +258,7 @@ describe('Thumbnail Routes', () => {
 
       const response = await request(app)
         .post(`/api/thumbnails/${gameId}`)
+        .set('x-event-token', eventToken)
         .set('x-participant-id', participantId)
         .attach('thumbnail', Buffer.from([0x47, 0x49, 0x46, 0x38]), {
           filename: 'test.gif',

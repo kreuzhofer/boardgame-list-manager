@@ -23,7 +23,7 @@ describe('SSEManager', () => {
   describe('addClient', () => {
     it('should add a client to the manager', () => {
       const mockResponse = createMockResponse();
-      sseManager.addClient('client-1', mockResponse as any);
+      sseManager.addClient('client-1', 'event-1', mockResponse as any);
 
       expect(sseManager.getClientCount()).toBe(1);
       expect(sseManager.hasClient('client-1')).toBe(true);
@@ -33,8 +33,8 @@ describe('SSEManager', () => {
       const mockResponse1 = createMockResponse();
       const mockResponse2 = createMockResponse();
 
-      sseManager.addClient('client-1', mockResponse1 as any);
-      sseManager.addClient('client-2', mockResponse2 as any);
+      sseManager.addClient('client-1', 'event-1', mockResponse1 as any);
+      sseManager.addClient('client-2', 'event-1', mockResponse2 as any);
 
       expect(sseManager.getClientCount()).toBe(2);
       expect(sseManager.hasClient('client-1')).toBe(true);
@@ -45,8 +45,8 @@ describe('SSEManager', () => {
       const mockResponse1 = createMockResponse();
       const mockResponse2 = createMockResponse();
 
-      sseManager.addClient('client-1', mockResponse1 as any);
-      sseManager.addClient('client-1', mockResponse2 as any);
+      sseManager.addClient('client-1', 'event-1', mockResponse1 as any);
+      sseManager.addClient('client-1', 'event-1', mockResponse2 as any);
 
       expect(sseManager.getClientCount()).toBe(1);
     });
@@ -55,7 +55,7 @@ describe('SSEManager', () => {
   describe('removeClient', () => {
     it('should remove a client from the manager', () => {
       const mockResponse = createMockResponse();
-      sseManager.addClient('client-1', mockResponse as any);
+      sseManager.addClient('client-1', 'event-1', mockResponse as any);
       sseManager.removeClient('client-1');
 
       expect(sseManager.getClientCount()).toBe(0);
@@ -72,8 +72,8 @@ describe('SSEManager', () => {
       const mockResponse1 = createMockResponse();
       const mockResponse2 = createMockResponse();
 
-      sseManager.addClient('client-1', mockResponse1 as any);
-      sseManager.addClient('client-2', mockResponse2 as any);
+      sseManager.addClient('client-1', 'event-1', mockResponse1 as any);
+      sseManager.addClient('client-2', 'event-1', mockResponse2 as any);
 
       const event: GameEvent = {
         type: 'game:created',
@@ -84,7 +84,7 @@ describe('SSEManager', () => {
         isBringing: true,
       };
 
-      sseManager.broadcast(event);
+      sseManager.broadcast('event-1', event);
 
       expect(mockResponse1.write).toHaveBeenCalledTimes(1);
       expect(mockResponse2.write).toHaveBeenCalledTimes(1);
@@ -102,8 +102,8 @@ describe('SSEManager', () => {
         }),
       };
 
-      sseManager.addClient('client-1', mockResponse1 as any);
-      sseManager.addClient('client-2', mockResponse2 as any);
+      sseManager.addClient('client-1', 'event-1', mockResponse1 as any);
+      sseManager.addClient('client-2', 'event-1', mockResponse2 as any);
 
       const event: GameEvent = {
         type: 'game:deleted',
@@ -112,7 +112,7 @@ describe('SSEManager', () => {
       };
 
       // Should not throw
-      expect(() => sseManager.broadcast(event)).not.toThrow();
+      expect(() => sseManager.broadcast('event-1', event)).not.toThrow();
 
       // Disconnected client should be removed
       expect(sseManager.getClientCount()).toBe(1);
@@ -122,7 +122,7 @@ describe('SSEManager', () => {
 
     it('should broadcast different event types correctly', () => {
       const mockResponse = createMockResponse();
-      sseManager.addClient('client-1', mockResponse as any);
+      sseManager.addClient('client-1', 'event-1', mockResponse as any);
 
       const events: GameEvent[] = [
         {
@@ -147,7 +147,7 @@ describe('SSEManager', () => {
         { type: 'game:prototype-toggled', gameId: 'g7', participantId: 'u7', isPrototype: true },
       ];
 
-      events.forEach((event) => sseManager.broadcast(event));
+      events.forEach((event) => sseManager.broadcast('event-1', event));
 
       expect(mockResponse.write).toHaveBeenCalledTimes(7);
     });
@@ -158,7 +158,7 @@ describe('SSEManager', () => {
      */
     it('should broadcast prototype-toggled event with correct payload', () => {
       const mockResponse = createMockResponse();
-      sseManager.addClient('client-1', mockResponse as any);
+      sseManager.addClient('client-1', 'event-1', mockResponse as any);
 
       const event: GameEvent = {
         type: 'game:prototype-toggled',
@@ -167,7 +167,7 @@ describe('SSEManager', () => {
         isPrototype: true,
       };
 
-      sseManager.broadcast(event);
+      sseManager.broadcast('event-1', event);
 
       expect(mockResponse.write).toHaveBeenCalledTimes(1);
       const expectedData = `data: ${JSON.stringify(event)}\n\n`;
@@ -181,9 +181,9 @@ describe('SSEManager', () => {
     });
 
     it('should return correct count after adding clients', () => {
-      sseManager.addClient('c1', createMockResponse() as any);
-      sseManager.addClient('c2', createMockResponse() as any);
-      sseManager.addClient('c3', createMockResponse() as any);
+      sseManager.addClient('c1', 'event-1', createMockResponse() as any);
+      sseManager.addClient('c2', 'event-1', createMockResponse() as any);
+      sseManager.addClient('c3', 'event-1', createMockResponse() as any);
 
       expect(sseManager.getClientCount()).toBe(3);
     });
@@ -191,8 +191,8 @@ describe('SSEManager', () => {
 
   describe('clearClients', () => {
     it('should remove all clients', () => {
-      sseManager.addClient('c1', createMockResponse() as any);
-      sseManager.addClient('c2', createMockResponse() as any);
+      sseManager.addClient('c1', 'event-1', createMockResponse() as any);
+      sseManager.addClient('c2', 'event-1', createMockResponse() as any);
 
       sseManager.clearClients();
 

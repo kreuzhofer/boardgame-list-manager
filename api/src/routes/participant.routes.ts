@@ -1,8 +1,11 @@
 import { Router, Request, Response } from 'express';
 import { participantService } from '../services/participant.service';
-import { resolveEventId, requireEditableEvent } from '../middleware/event.middleware';
+import { getAuthenticatedEventId, requireEventAuth } from '../middleware/event-auth.middleware';
+import { requireEditableEvent } from '../middleware/event.middleware';
 
 const router = Router();
+
+router.use(requireEventAuth);
 
 /**
  * GET /api/participants
@@ -14,7 +17,7 @@ const router = Router();
  */
 router.get('/', async (req: Request, res: Response) => {
   try {
-    const eventId = await resolveEventId(req);
+    const eventId = getAuthenticatedEventId(req);
     const participants = await participantService.getAllParticipants(eventId);
     return res.json({ participants, users: participants });
   } catch (error) {
@@ -42,7 +45,7 @@ router.get('/', async (req: Request, res: Response) => {
 router.get('/:id', async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    const eventId = await resolveEventId(req);
+    const eventId = getAuthenticatedEventId(req);
     const participant = await participantService.getParticipantById(id, eventId);
     return res.json({ participant, user: participant });
   } catch (error) {
@@ -83,7 +86,7 @@ router.get('/:id', async (req: Request, res: Response) => {
 router.post('/', requireEditableEvent, async (req: Request, res: Response) => {
   try {
     const { name } = req.body;
-    const eventId = await resolveEventId(req);
+    const eventId = getAuthenticatedEventId(req);
 
     // Validate required fields
     if (name === undefined || name === null || typeof name !== 'string') {
@@ -155,7 +158,7 @@ router.patch('/:id', requireEditableEvent, async (req: Request, res: Response) =
   try {
     const { id } = req.params;
     const { name } = req.body;
-    const eventId = await resolveEventId(req);
+    const eventId = getAuthenticatedEventId(req);
 
     // Validate required fields
     if (name === undefined || name === null || typeof name !== 'string') {
@@ -232,7 +235,7 @@ router.patch('/:id', requireEditableEvent, async (req: Request, res: Response) =
 router.delete('/:id', requireEditableEvent, async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    const eventId = await resolveEventId(req);
+    const eventId = getAuthenticatedEventId(req);
     await participantService.deleteParticipant(id, eventId);
     return res.json({ success: true });
   } catch (error) {

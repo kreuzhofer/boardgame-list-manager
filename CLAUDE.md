@@ -54,7 +54,7 @@ Three Docker services orchestrated via `docker-compose.yml`:
 
 ### Two independent auth systems
 
-1. **Event auth** — participants enter an event password → event JWT → scoped data access. Middleware: `event-auth.middleware.ts`. Token stored in sessionStorage (`eventToken`). Expiry controlled by `EVENT_TOKEN_EXPIRY` (default 7d).
+1. **Event auth** — participants enter an event password → event JWT → scoped data access. Middleware: `event-auth.middleware.ts`. `requireEventAuth` guards all game, participant and statistics routes, thumbnail uploads and SSE. The frontend sends the token in `x-event-token` (SSE: `?token=`) and stores it per event in localStorage (`boardgame_event_token:<slug>`). It proves the event password, not who the guest is. Expiry controlled by `EVENT_TOKEN_EXPIRY` (default 7d).
 2. **Account auth** — organizers login with email/password → account JWT + Session DB record → admin features. Middleware: `auth.middleware.ts`. Roles: `admin`, `account_owner`. `requireAdmin` middleware checks role.
 
 ### Request flow
@@ -63,11 +63,11 @@ Request → Middleware (auth + event resolution) → Route handler → Service (
 
 ### Event scoping
 
-Events are the top-level scope. Event ID is resolved from `x-event-id` header or `eventId` query param, with fallback to default event via `EventService.getDefaultEventId()`. All core entities (User/Participant, Game, Player, Bringer, ActivityEvent) are scoped to an Event via `eventId` foreign key.
+Events are the top-level scope. On event routes the event ID comes only from the event token (`getAuthenticatedEventId(req)`), never from a header or query param. `resolveEventId` (header, query, slug, default event) is only for `POST /api/auth/verify`, before the password is checked. All core entities (User/Participant, Game, Player, Bringer, ActivityEvent) are scoped to an Event via `eventId` foreign key.
 
 ### SSE (real-time updates)
 
-- `SSEManager` singleton in `api/src/services/sse.service.ts` maintains a Map of `clientId → Response`.
+- `SSEManager` singleton in `api/src/services/sse.service.ts` maintains a Map of connected clients with their event. `broadcast(eventId, event)` only reaches clients of that event.
 - 30-second heartbeat keeps connections alive through proxies. `X-Accel-Buffering: no` disables nginx buffering.
 - Event types defined in `api/src/types/sse.ts`: `game:created`, `game:bringer-added/removed`, `game:player-added/removed`, `game:deleted`, `game:prototype-toggled`, `game:thumbnail-uploaded`.
 - Frontend `useSSE` hook implements exponential backoff reconnection (1s→30s max). Filters out self-notifications for toasts.

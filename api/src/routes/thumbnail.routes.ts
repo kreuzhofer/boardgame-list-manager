@@ -12,7 +12,8 @@ import * as fs from 'fs';
 import multer from 'multer';
 import { thumbnailService } from '../services/thumbnailService';
 import { gameRepository } from '../repositories';
-import { resolveEventId, requireEditableEvent } from '../middleware/event.middleware';
+import { getAuthenticatedEventId, requireEventAuth } from '../middleware/event-auth.middleware';
+import { requireEditableEvent } from '../middleware/event.middleware';
 import { resolveParticipantId } from '../middleware/participant.middleware';
 import { config } from '../config';
 import { sseManager } from '../services/sse.service';
@@ -58,7 +59,7 @@ const upload = multer({
  * 
  * Requirements: 1.1, 1.2, 1.3, 1.6, 1.7
  */
-router.post('/:gameId', requireEditableEvent, (req: Request, res: Response) => {
+router.post('/:gameId', requireEventAuth, requireEditableEvent, (req: Request, res: Response) => {
   upload.single('thumbnail')(req, res, async (err) => {
     try {
       const { gameId } = req.params;
@@ -106,7 +107,7 @@ router.post('/:gameId', requireEditableEvent, (req: Request, res: Response) => {
       }
 
       // Find the game
-      const eventId = await resolveEventId(req);
+      const eventId = getAuthenticatedEventId(req);
       const game = await gameRepository.findById(gameId, eventId);
       
       if (!game) {
@@ -148,7 +149,7 @@ router.post('/:gameId', requireEditableEvent, (req: Request, res: Response) => {
         participantId,
         timestamp: Date.now(),
       };
-      sseManager.broadcast(event);
+      sseManager.broadcast(eventId, event);
 
       return res.json({ success: true });
     } catch (error) {
@@ -195,6 +196,9 @@ router.get('/:gameId/exists', async (req: Request, res: Response) => {
  * Path parameters:
  *   - gameId: Game ID (UUID)
  *   - size: Image size ('micro' for 64x64 or 'square200' for 200x200)
+ * 
+ * No event token: <img> tags cannot send one, and the random game ID is
+ * only visible to guests of the event.
  * 
  * Response: Image file (JPEG) with appropriate cache headers
  * 

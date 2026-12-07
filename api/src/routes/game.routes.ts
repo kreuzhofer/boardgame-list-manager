@@ -2,10 +2,13 @@ import { Router, Request, Response } from 'express';
 import { gameService } from '../services/game.service';
 import { eventService } from '../services/event.service';
 import { resolveOptionalAccount } from '../middleware/auth.middleware';
-import { resolveEventId, requireEditableEvent } from '../middleware/event.middleware';
+import { getAuthenticatedEventId, requireEventAuth } from '../middleware/event-auth.middleware';
+import { requireEditableEvent } from '../middleware/event.middleware';
 import { resolveParticipantId, resolveParticipantIdFromBody, resolveParticipantIdFromParams } from '../middleware/participant.middleware';
 
 const router = Router();
+
+router.use(requireEventAuth);
 
 /**
  * GET /api/games
@@ -17,7 +20,7 @@ const router = Router();
  */
 router.get('/', async (req: Request, res: Response) => {
   try {
-    const eventId = await resolveEventId(req);
+    const eventId = getAuthenticatedEventId(req);
     const participantId = resolveParticipantId(req);
     const games = await gameService.getAllGames(eventId, participantId);
     return res.json({ games });
@@ -46,7 +49,7 @@ router.get('/', async (req: Request, res: Response) => {
 router.get('/:id', async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    const eventId = await resolveEventId(req);
+    const eventId = getAuthenticatedEventId(req);
     const participantId = resolveParticipantId(req);
     const game = await gameService.getGameById(eventId, id, participantId);
     
@@ -88,7 +91,7 @@ router.get('/:id', async (req: Request, res: Response) => {
 router.post('/', requireEditableEvent, async (req: Request, res: Response) => {
   try {
     const { name, isBringing, isPlaying, isPrototype, bggId, yearPublished, bggRating, addedAsAlternateName, alternateNames } = req.body;
-    const eventId = await resolveEventId(req);
+    const eventId = getAuthenticatedEventId(req);
     const participantId = resolveParticipantIdFromBody(req);
 
     // Validate required fields
@@ -185,7 +188,7 @@ router.post('/:id/players', requireEditableEvent, async (req: Request, res: Resp
   try {
     const { id } = req.params;
     const participantId = resolveParticipantIdFromBody(req);
-    const eventId = await resolveEventId(req);
+    const eventId = getAuthenticatedEventId(req);
 
     // Validate required fields
     if (!participantId) {
@@ -245,7 +248,7 @@ router.delete('/:id/players/:participantId', requireEditableEvent, async (req: R
   try {
     const { id } = req.params;
     const participantId = resolveParticipantIdFromParams(req);
-    const eventId = await resolveEventId(req);
+    const eventId = getAuthenticatedEventId(req);
 
     if (!participantId) {
       return res.status(400).json({
@@ -307,7 +310,7 @@ router.post('/:id/bringers', requireEditableEvent, async (req: Request, res: Res
   try {
     const { id } = req.params;
     const participantId = resolveParticipantIdFromBody(req);
-    const eventId = await resolveEventId(req);
+    const eventId = getAuthenticatedEventId(req);
 
     // Validate required fields
     if (!participantId) {
@@ -367,7 +370,7 @@ router.delete('/:id/bringers/:participantId', requireEditableEvent, async (req: 
   try {
     const { id } = req.params;
     const participantId = resolveParticipantIdFromParams(req);
-    const eventId = await resolveEventId(req);
+    const eventId = getAuthenticatedEventId(req);
 
     if (!participantId) {
       return res.status(400).json({
@@ -427,7 +430,7 @@ router.post('/:id/hidden', requireEditableEvent, async (req: Request, res: Respo
   try {
     const { id } = req.params;
     const participantId = resolveParticipantIdFromBody(req);
-    const eventId = await resolveEventId(req);
+    const eventId = getAuthenticatedEventId(req);
 
     // Validate required fields
     if (!participantId) {
@@ -491,7 +494,7 @@ router.delete('/:id/hidden/:participantId', requireEditableEvent, async (req: Re
   try {
     const { id } = req.params;
     const participantId = resolveParticipantIdFromParams(req);
-    const eventId = await resolveEventId(req);
+    const eventId = getAuthenticatedEventId(req);
 
     if (!participantId) {
       return res.status(400).json({
@@ -552,7 +555,7 @@ router.delete('/:id', requireEditableEvent, async (req: Request, res: Response) 
   try {
     const { id } = req.params;
     const participantId = resolveParticipantId(req);
-    const eventId = await resolveEventId(req);
+    const eventId = getAuthenticatedEventId(req);
 
     // Validate required header
     if (!participantId) {
@@ -647,7 +650,7 @@ router.patch('/:id/prototype', requireEditableEvent, async (req: Request, res: R
     const { id } = req.params;
     const participantId = resolveParticipantId(req);
     const { isPrototype } = req.body;
-    const eventId = await resolveEventId(req);
+    const eventId = getAuthenticatedEventId(req);
 
     // Validate required header
     if (!participantId) {

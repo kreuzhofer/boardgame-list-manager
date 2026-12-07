@@ -3,6 +3,7 @@ import { GameEvent } from '../types';
 
 interface SSEClient {
   id: string;
+  eventId: string;
   response: Response;
 }
 
@@ -16,8 +17,8 @@ class SSEManager {
   /**
    * Add a new client connection
    */
-  addClient(id: string, response: Response): void {
-    this.clients.set(id, { id, response });
+  addClient(id: string, eventId: string, response: Response): void {
+    this.clients.set(id, { id, eventId, response });
   }
 
   /**
@@ -28,15 +29,16 @@ class SSEManager {
   }
 
   /**
-   * Broadcast an event to all connected clients
+   * Send a game event to all clients connected to this event
    */
-  broadcast(event: GameEvent): void {
+  broadcast(eventId: string, event: GameEvent): void {
     const data = JSON.stringify(event);
     const message = `data: ${data}\n\n`;
 
     const disconnectedClients: string[] = [];
 
     this.clients.forEach((client) => {
+      if (client.eventId !== eventId) return;
       try {
         client.response.write(message);
       } catch {

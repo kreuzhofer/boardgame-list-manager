@@ -116,7 +116,7 @@ describe('SSE Broadcast Property Tests', () => {
           fc.boolean(),
           async (gameName, participantName, isBringing, isPlaying) => {
             const mockResponse = createMockResponse();
-            sseManager.addClient('test-client', mockResponse as any);
+            sseManager.addClient('test-client', eventId, mockResponse as any);
 
             const participant = await createTestParticipant(participantName);
             const uniqueGameName = `${gameName}_${Date.now()}_${Math.random().toString(36).substring(7)}`;
@@ -148,7 +148,7 @@ describe('SSE Broadcast Property Tests', () => {
           participantNameArbitrary,
           async (gameName, creatorName, bringerName) => {
             const mockResponse = createMockResponse();
-            sseManager.addClient('test-client', mockResponse as any);
+            sseManager.addClient('test-client', eventId, mockResponse as any);
 
             const creator = await createTestParticipant(creatorName);
             const bringer = await createTestParticipant(bringerName);
@@ -183,7 +183,7 @@ describe('SSE Broadcast Property Tests', () => {
           participantNameArbitrary,
           async (gameName, participantName) => {
             const mockResponse = createMockResponse();
-            sseManager.addClient('test-client', mockResponse as any);
+            sseManager.addClient('test-client', eventId, mockResponse as any);
 
             const participant = await createTestParticipant(participantName);
             const uniqueGameName = `${gameName}_${Date.now()}_${Math.random().toString(36).substring(7)}`;
@@ -218,7 +218,7 @@ describe('SSE Broadcast Property Tests', () => {
           participantNameArbitrary,
           async (gameName, creatorName, playerName) => {
             const mockResponse = createMockResponse();
-            sseManager.addClient('test-client', mockResponse as any);
+            sseManager.addClient('test-client', eventId, mockResponse as any);
 
             const creator = await createTestParticipant(creatorName);
             const player = await createTestParticipant(playerName);
@@ -253,7 +253,7 @@ describe('SSE Broadcast Property Tests', () => {
           participantNameArbitrary,
           async (gameName, participantName) => {
             const mockResponse = createMockResponse();
-            sseManager.addClient('test-client', mockResponse as any);
+            sseManager.addClient('test-client', eventId, mockResponse as any);
 
             const participant = await createTestParticipant(participantName);
             const uniqueGameName = `${gameName}_${Date.now()}_${Math.random().toString(36).substring(7)}`;
@@ -287,7 +287,7 @@ describe('SSE Broadcast Property Tests', () => {
           participantNameArbitrary,
           async (gameName, participantName) => {
             const mockResponse = createMockResponse();
-            sseManager.addClient('test-client', mockResponse as any);
+            sseManager.addClient('test-client', eventId, mockResponse as any);
 
             const participant = await createTestParticipant(participantName);
             const uniqueGameName = `${gameName}_${Date.now()}_${Math.random().toString(36).substring(7)}`;

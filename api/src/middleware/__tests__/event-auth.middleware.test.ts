@@ -27,12 +27,12 @@ describe('requireEventAuth', () => {
     expect(res.status).toHaveBeenCalledWith(401);
     expect(res.json).toHaveBeenCalledWith({
       error: 'INVALID_EVENT_TOKEN',
-      message: 'Event token required',
+      message: 'Bitte gib das Kennwort noch einmal ein.',
     });
     expect(next).not.toHaveBeenCalled();
   });
 
-  it('returns 401 with expired message when token is expired', () => {
+  it('returns 401 when the token is expired', () => {
     const token = jwt.sign(
       { eventId: 'evt-123', type: 'event' },
       config.jwt.secret,
@@ -47,8 +47,20 @@ describe('requireEventAuth', () => {
     expect(res.status).toHaveBeenCalledWith(401);
     expect(res.json).toHaveBeenCalledWith({
       error: 'INVALID_EVENT_TOKEN',
-      message: 'Event token expired',
+      message: 'Bitte gib das Kennwort noch einmal ein.',
     });
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  it('returns 401 when the token was signed with another secret', () => {
+    const token = jwt.sign({ eventId: 'evt-123', type: 'event' }, 'old-secret');
+    const req = createMockReq({ authorization: `Bearer ${token}` });
+    const res = createMockRes();
+    const next = jest.fn() as unknown as NextFunction;
+
+    requireEventAuth(req as Request, res as unknown as Response, next);
+
+    expect(res.status).toHaveBeenCalledWith(401);
     expect(next).not.toHaveBeenCalled();
   });
 
@@ -67,7 +79,7 @@ describe('requireEventAuth', () => {
     expect(res.status).toHaveBeenCalledWith(401);
     expect(res.json).toHaveBeenCalledWith({
       error: 'INVALID_EVENT_TOKEN',
-      message: 'Invalid event token',
+      message: 'Bitte gib das Kennwort noch einmal ein.',
     });
     expect(next).not.toHaveBeenCalled();
   });

@@ -1,8 +1,10 @@
 import { Router, Request, Response } from 'express';
 import { statisticsService } from '../services/statistics.service';
-import { resolveEventId } from '../middleware/event.middleware';
+import { getAuthenticatedEventId, requireEventAuth } from '../middleware/event-auth.middleware';
 
 const router = Router();
+
+router.use(requireEventAuth);
 
 /**
  * GET /api/statistics
@@ -15,7 +17,7 @@ const router = Router();
  */
 router.get('/', async (_req: Request, res: Response) => {
   try {
-    const eventId = await resolveEventId(_req);
+    const eventId = getAuthenticatedEventId(_req);
     const statistics = await statisticsService.getStatistics(eventId);
     return res.json(statistics);
   } catch (error) {
@@ -35,7 +37,7 @@ router.get('/', async (_req: Request, res: Response) => {
  */
 router.get('/timeline', async (_req: Request, res: Response) => {
   try {
-    const eventId = await resolveEventId(_req);
+    const eventId = getAuthenticatedEventId(_req);
     const timeline = await statisticsService.getTimeline(eventId);
     return res.json(timeline);
   } catch (error) {

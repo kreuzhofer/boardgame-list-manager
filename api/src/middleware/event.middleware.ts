@@ -1,7 +1,13 @@
 import { Request, Response, NextFunction } from 'express';
 import { eventService } from '../services/event.service';
 import { eventTokenService } from '../services/event-token.service';
+import { getAuthenticatedEventId } from './event-auth.middleware';
 
+/**
+ * Finds the event a guest wants to enter, before the Kennwort is checked.
+ * The caller chooses the event freely here, so never use this to give access
+ * to event data: that needs requireEventAuth.
+ */
 export async function resolveEventId(req: Request): Promise<string> {
   // 1. Explicit event ID from header or query
   const headerValue = req.headers['x-event-id'];
@@ -39,7 +45,8 @@ export async function resolveEventId(req: Request): Promise<string> {
 }
 
 /**
- * Reject mutating requests when the resolved event is archived.
+ * Reject mutating requests when the event of the token is archived.
+ * Must be used after requireEventAuth.
  *
  * Archived events are read-only — game lists, player rosters, the
  * statistics page all stay visible, but no new edits can be made.
@@ -55,7 +62,7 @@ export async function requireEditableEvent(
   next: NextFunction,
 ): Promise<void> {
   try {
-    const eventId = await resolveEventId(req);
+    const eventId = getAuthenticatedEventId(req);
     const event = await eventService.getEventById(eventId);
     if (event && event.status === 'archived') {
       res.status(403).json({

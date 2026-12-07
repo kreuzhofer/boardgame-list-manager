@@ -1,4 +1,5 @@
 import { useEffect, useRef, useCallback, useState } from 'react';
+import { getActiveEventSlug, getEventToken } from '../api/client';
 import type { SSEEvent, GameCreatedEvent } from '../types';
 import { getToastMessage, shouldShowToast } from '../utils';
 
@@ -41,7 +42,7 @@ interface UseSSEResult {
  * useSSE - Custom hook for managing SSE connection lifecycle and event handling
  * 
  * Features:
- * - Establishes EventSource connection to /api/events
+ * - Establishes EventSource connection to /api/sse with the event token
  * - Parses incoming events and calls appropriate handlers
  * - Filters out events from current participant for toasts
  * - Implements exponential backoff reconnection (1s, 2s, 4s... max 30s)
@@ -72,7 +73,11 @@ export function useSSE(options: UseSSEOptions): UseSSEResult {
       eventSourceRef.current.close();
     }
 
-    const url = `${getApiUrl()}/api/sse`;
+    const token = getEventToken(getActiveEventSlug());
+    if (!token) return;
+
+    // Query param because EventSource cannot send headers
+    const url = `${getApiUrl()}/api/sse?token=${encodeURIComponent(token)}`;
     
     try {
       const eventSource = new EventSource(url);

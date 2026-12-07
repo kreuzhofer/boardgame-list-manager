@@ -268,3 +268,24 @@ export function hasActiveFilters(filters: FilterState): boolean {
     filters.prototypeFilter !== 'all'
   );
 }
+
+/**
+ * Names the active filters for people, in the order they appear on the page.
+ * Empty when no filter is active.
+ */
+export function describeActiveFilters(filters: FilterState): string[] {
+  const name = filters.nameQuery.trim();
+  const bringer = filters.bringerQuery.trim();
+  const player = filters.playerQuery.trim();
+  return [
+    name && `Suche „${name}“`,
+    filters.myGamesOnly && 'Bringe ich mit',
+    filters.playerOnly && 'Spiele ich mit',
+    filters.wunschOnly && 'Wunsch',
+    filters.prototypeFilter === 'only' && 'Prototyp',
+    filters.prototypeFilter === 'exclude' && 'Ohne Prototypen',
+    filters.hiddenOnly && 'Ausgeblendet',
+    bringer && `bringt mit „${bringer}“`,
+    player && `spielt mit „${player}“`,
+  ].filter((label): label is string => Boolean(label));
+}

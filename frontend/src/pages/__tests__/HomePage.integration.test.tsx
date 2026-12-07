@@ -211,36 +211,6 @@ describe('HomePage Integration Tests', () => {
     });
   });
 
-  describe('Advanced Filters', () => {
-    it('renders collapsed advanced filters section', async () => {
-      render(<HomePage participant={mockParticipant} />);
-
-      await waitFor(() => {
-        expect(screen.getByRole('button', { name: /erweiterte filter/i })).toBeInTheDocument();
-      });
-
-      // Player and bringer inputs should not be visible initially
-      expect(screen.queryByLabelText(/mitspieler suchen/i)).not.toBeInTheDocument();
-    });
-
-    it('expands advanced filters when clicked', async () => {
-      render(<HomePage participant={mockParticipant} />);
-
-      await waitFor(() => {
-        expect(screen.getByRole('button', { name: /erweiterte filter/i })).toBeInTheDocument();
-      });
-
-      // Click to expand
-      fireEvent.click(screen.getByRole('button', { name: /erweiterte filter/i }));
-
-      // Player and bringer inputs should now be visible
-      await waitFor(() => {
-        expect(screen.getByLabelText(/mitspieler suchen/i)).toBeInTheDocument();
-        expect(screen.getByLabelText(/bringt mit suchen/i)).toBeInTheDocument();
-      });
-    });
-  });
-
   describe('Game Highlighting', () => {
     it('highlights matching games in the list when searching', async () => {
       render(<HomePage participant={mockParticipant} />);

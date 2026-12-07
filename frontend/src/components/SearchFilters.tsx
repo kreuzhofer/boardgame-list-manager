@@ -1,7 +1,7 @@
 /**
- * @deprecated This component has been replaced by UnifiedSearchBar + AdvancedFilters (Spec 006).
+ * @deprecated This component has been replaced by UnifiedSearchBar + FilterBar (Spec 006).
  * - Name search moved to UnifiedSearchBar
- * - Player/Bringer search moved to AdvancedFilters
+ * - Player/Bringer search moved to FilterBar
  * - Wunsch/Meine Spiele toggles moved to HomePage directly
  * Kept for reference only.
  * 
@@ -19,7 +19,7 @@
 import { useState } from 'react';
 
 /**
- * @deprecated Use UnifiedSearchBar + AdvancedFilters instead
+ * @deprecated Use UnifiedSearchBar + FilterBar instead
  */
 export interface SearchFiltersProps {
   /** Callback when name search query changes (Requirement 5.4) */

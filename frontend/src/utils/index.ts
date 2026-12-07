@@ -27,6 +27,7 @@ export {
   filterPrototypeGames,
   applyAllFilters,
   hasActiveFilters,
+  describeActiveFilters,
   DEFAULT_FILTER_STATE,
 } from './filtering';
 

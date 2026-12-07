@@ -7,6 +7,7 @@
 import { useState, useCallback, useRef, useEffect, FormEvent } from 'react';
 import { gamesApi, ApiError } from '../api/client';
 import { useBggSearch } from '../hooks';
+import { useIsPhone } from '../hooks/useIsPhone';
 import {
   UnifiedDropdown,
   IN_LISTE_MAX_ITEMS,
@@ -84,6 +85,8 @@ export function UnifiedSearchBar({
   onScrollToGame,
   clearTrigger,
 }: UnifiedSearchBarProps) {
+  const isPhone = useIsPhone();
+
   // Input state
   const [query, setQuery] = useState('');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -342,7 +345,7 @@ export function UnifiedSearchBar({
     <form onSubmit={handleSubmit}>
       <div className="flex flex-col gap-4">
         {/* Search input with dropdown */}
-        <div ref={containerRef} className="relative max-w-xl">
+        <div ref={containerRef} className="relative md:max-w-xl">
           <label htmlFor="unified-search-input" className="sr-only">
             Spiel suchen oder hinzufügen
           </label>
@@ -397,7 +400,11 @@ export function UnifiedSearchBar({
                       setIsDropdownOpen(true);
                     }
                   }}
-                  placeholder="Tippe einen Spielnamen — wir suchen in der Liste & bei BoardGameGeek…"
+                  placeholder={
+                    isPhone
+                      ? 'Spiel suchen oder hinzufügen'
+                      : 'Tippe einen Spielnamen — wir suchen in der Liste & bei BoardGameGeek…'
+                  }
                   disabled={isSubmitting}
                   autoComplete="off"
                   role="combobox"

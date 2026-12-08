@@ -6,3 +6,5 @@ dist/
 **/dist/
 .playwright-mcp/
 .claude/retros/.last-check-*
+.agents/
+.claude/skills/
